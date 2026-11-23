@@ -17,7 +17,7 @@ class CatalogController extends Controller
     }
 
     /**
-     * Tampilkan katalog menu warkop & galon untuk penghuni kos.
+     * Tampilkan katalog menu kios & galon untuk penghuni kos.
      */
     public function index(Request $request)
     {

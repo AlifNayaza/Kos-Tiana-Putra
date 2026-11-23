@@ -64,10 +64,10 @@ class GenerateTrainingDataCommand extends Command
         $mieKuah = $catalogByName->get('Indomie Kuah Soto Spesial Telur');
         $nasgor = $catalogByName->get('Nasi Goreng Spesial Kos Tiana');
         $nasiTelur = $catalogByName->get('Nasi Telur Kecap Pontianak');
-        $magelangan = $catalogByName->get('Magelangan Goreng Warkop');
+        $magelangan = $catalogByName->get('Magelangan Goreng Spesial');
         $rotiBakar = $catalogByName->get('Roti Bakar Coklat Keju Susu');
 
-        $kopiSusu = $catalogByName->get('Kopi Susu Gula Aren Warkop');
+        $kopiSusu = $catalogByName->get('Kopi Susu Gula Aren');
         $esTeh = $catalogByName->get('Es Teh Manis Jumbo');
         $nutrisari = $catalogByName->get('Nutrisari Jeruk Peras Dingin');
         $esMilo = $catalogByName->get('Es Milo Susu Kental');

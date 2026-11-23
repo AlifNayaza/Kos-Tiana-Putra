@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('page_title', 'Audit Log Mutasi Stok')
-@section('page_subtitle', 'Catatan riwayat pergerakan stok masuk, penjualan pesanan, dan penyesuaian manual galon & warkop')
+@section('page_subtitle', 'Catatan riwayat pergerakan stok masuk, penjualan pesanan, dan penyesuaian manual galon & kios')
 
 @section('content')
 @php

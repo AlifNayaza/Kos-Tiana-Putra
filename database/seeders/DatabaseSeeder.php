@@ -398,7 +398,7 @@ class DatabaseSeeder extends Seeder
         }
 
         // ---------------------------------------------------------------------
-        // 5. KATALOG MENU (WARKOP & KEBUTUHAN KOS)
+        // 5. KATALOG MENU (KIOS & KEBUTUHAN KOS)
         // ---------------------------------------------------------------------
         $catalogItemsData = [
             // Kategori Galon
@@ -461,7 +461,7 @@ class DatabaseSeeder extends Seeder
                 'stock' => 25,
                 'minimum_stock' => 8,
                 'unit' => 'porsi',
-                'description' => 'Nasi goreng bumbu racikan warkop dengan suwiran ayam gurih, sosis, bakso sapi, telur mata sapi, dan kerupuk udang.',
+                'description' => 'Nasi goreng bumbu racikan kios kos dengan suwiran ayam gurih, sosis, bakso sapi, telur mata sapi, dan kerupuk udang.',
                 'is_available' => true,
             ],
             [
@@ -475,7 +475,7 @@ class DatabaseSeeder extends Seeder
                 'is_available' => true,
             ],
             [
-                'name' => 'Magelangan Goreng Warkop',
+                'name' => 'Magelangan Goreng Spesial',
                 'category' => 'makanan',
                 'price' => 16000,
                 'stock' => 18,
@@ -497,7 +497,7 @@ class DatabaseSeeder extends Seeder
 
             // Kategori Minuman
             [
-                'name' => 'Kopi Susu Gula Aren Warkop',
+                'name' => 'Kopi Susu Gula Aren',
                 'category' => 'minuman',
                 'price' => 8000,
                 'stock' => 8,
@@ -552,7 +552,7 @@ class DatabaseSeeder extends Seeder
                 'before_stock' => 0,
                 'after_stock' => $createdItem->stock + 15,
                 'reference_type' => 'manual_restock',
-                'notes' => 'Stok awal pembukaan bulan dan pasokan bahan warkop Kos Tiana Putra 1',
+                'notes' => 'Stok awal pembukaan bulan dan pasokan bahan kios Kos Tiana Putra 1',
                 'created_at' => Carbon::now()->subDays(30),
             ]);
         }
@@ -569,12 +569,12 @@ class DatabaseSeeder extends Seeder
         // 2. Makanan & Minuman: Waktu makan nyata (Siang, Sore, Malam nugas) + lonjakan akhir pekan (+40%)
         // 3. Tren 14 hari terakhir: Indomie Double & Kopi Susu naik tajam (musim nugas / persiapan ujian)
         $tenantPreferences = [
-            'A-01' => ['galon' => 'Galon Aqua 19L (Refill Asli)',       'food' => 'Indomie Goreng Double + Telur',   'drink' => 'Kopi Susu Gula Aren Warkop'],
+            'A-01' => ['galon' => 'Galon Aqua 19L (Refill Asli)',       'food' => 'Indomie Goreng Double + Telur',   'drink' => 'Kopi Susu Gula Aren'],
             'A-02' => ['galon' => 'Galon Isi Ulang RO Segar',           'food' => 'Nasi Telur Kecap Pontianak',      'drink' => 'Es Teh Manis Jumbo'],
             'A-03' => ['galon' => 'Galon Aqua 19L (Refill Asli)',       'food' => 'Roti Bakar Coklat Keju Susu',     'drink' => 'Es Milo Susu Kental'],
-            'A-04' => ['galon' => 'Galon Aqua 19L (Refill Asli)',       'food' => 'Indomie Goreng Double + Telur',   'drink' => 'Kopi Susu Gula Aren Warkop'],
+            'A-04' => ['galon' => 'Galon Aqua 19L (Refill Asli)',       'food' => 'Indomie Goreng Double + Telur',   'drink' => 'Kopi Susu Gula Aren'],
             'A-05' => ['galon' => 'Galon Aqua 19L (Refill Asli)',       'food' => 'Nasi Goreng Spesial Kos Tiana',   'drink' => 'Nutrisari Jeruk Peras Dingin'],
-            'B-01' => ['galon' => 'Galon Le Minerale 15L',              'food' => 'Magelangan Goreng Warkop',        'drink' => 'Kopi Susu Gula Aren Warkop'],
+            'B-01' => ['galon' => 'Galon Le Minerale 15L',              'food' => 'Magelangan Goreng Spesial',        'drink' => 'Kopi Susu Gula Aren'],
             'B-02' => ['galon' => 'Galon Isi Ulang RO Segar',           'food' => 'Indomie Kuah Soto Spesial Telur', 'drink' => 'Es Teh Manis Jumbo'],
             'B-03' => ['galon' => 'Galon Le Minerale 15L',              'food' => 'Nasi Goreng Spesial Kos Tiana',   'drink' => 'Es Teh Manis Jumbo'],
         ];
@@ -649,7 +649,7 @@ class DatabaseSeeder extends Seeder
                 }
             }
 
-            // 2. Pemesanan Makanan & Minuman Warkop Hari Ini
+            // 2. Pemesanan Makanan & Minuman Kios Hari Ini
             // Hari kerja: 4-6 pesanan. Akhir pekan: 7-9 pesanan.
             $orderCount = $isWeekend ? rand(7, 9) : rand(4, 6);
 
@@ -670,7 +670,7 @@ class DatabaseSeeder extends Seeder
                     // Sore Santai (16:00 - 18:00)
                     $hour = rand(16, 18);
                     $minute = rand(0, 45);
-                    $foodCandidate = ['Roti Bakar Coklat Keju Susu', 'Magelangan Goreng Warkop'][rand(0, 1)];
+                    $foodCandidate = ['Roti Bakar Coklat Keju Susu', 'Magelangan Goreng Spesial'][rand(0, 1)];
                     $drinkCandidate = ['Es Teh Manis Jumbo', 'Es Milo Susu Kental'][rand(0, 1)];
                 } else {
                     // Malam Nugas (19:30 - 23:30) - Paling ramai di kosan!
@@ -679,10 +679,10 @@ class DatabaseSeeder extends Seeder
 
                     if ($isExamPeriod && rand(1, 100) <= 75) {
                         $foodCandidate = 'Indomie Goreng Double + Telur';
-                        $drinkCandidate = 'Kopi Susu Gula Aren Warkop';
+                        $drinkCandidate = 'Kopi Susu Gula Aren';
                     } else {
-                        $foodCandidate = ['Indomie Goreng Double + Telur', 'Magelangan Goreng Warkop', 'Roti Bakar Coklat Keju Susu'][rand(0, 2)];
-                        $drinkCandidate = ['Kopi Susu Gula Aren Warkop', 'Es Teh Manis Jumbo'][rand(0, 1)];
+                        $foodCandidate = ['Indomie Goreng Double + Telur', 'Magelangan Goreng Spesial', 'Roti Bakar Coklat Keju Susu'][rand(0, 2)];
+                        $drinkCandidate = ['Kopi Susu Gula Aren', 'Es Teh Manis Jumbo'][rand(0, 1)];
                     }
                 }
 
@@ -832,8 +832,8 @@ class DatabaseSeeder extends Seeder
         ]);
         OrderItem::create([
             'order_id' => $todayOrder3->id,
-            'catalog_item_id' => $catalogMap['Kopi Susu Gula Aren Warkop']->id,
-            'item_name' => 'Kopi Susu Gula Aren Warkop',
+            'catalog_item_id' => $catalogMap['Kopi Susu Gula Aren']->id,
+            'item_name' => 'Kopi Susu Gula Aren',
             'quantity' => 1,
             'unit_price' => 8000,
             'subtotal' => 8000,
@@ -927,7 +927,7 @@ class DatabaseSeeder extends Seeder
     }
 
     /**
-     * Fallback prediksi cerdas untuk seluruh 13 item katalog warkop & galon
+     * Fallback prediksi cerdas untuk seluruh 13 item katalog kios & galon
      * apabila lingkungan runtime belum menginstal paket Python Machine Learning.
      */
     private function generateFallbackPredictions(array $catalogMap): void
@@ -945,7 +945,7 @@ class DatabaseSeeder extends Seeder
                 'note' => 'PERINGATAN KRITIS: Stok tersisa 2 galon (di bawah batas minimum 5 galon), diperkirakan habis dalam 2.0 hari! Saran segera restock +10 galon Le Minerale.',
                 'confidence' => 0.86,
             ],
-            'Kopi Susu Gula Aren Warkop' => [
+            'Kopi Susu Gula Aren' => [
                 'predicted_demand_qty' => 26,
                 'target_stock' => 36,
                 'current_stock' => 8,
@@ -1014,7 +1014,7 @@ class DatabaseSeeder extends Seeder
                 'safety_stock' => 8,
                 'sales_trend' => 'stabil',
                 'status' => 'aman',
-                'note' => 'Stok bahan baku beras, bumbu warkop, dan topping aman untuk 9.7 hari ke depan. Penjualan stabil.',
+                'note' => 'Stok bahan baku beras, bumbu, dan topping aman untuk 9.7 hari ke depan. Penjualan stabil.',
                 'confidence' => 0.91,
             ],
             'Nasi Telur Kecap Pontianak' => [
@@ -1029,7 +1029,7 @@ class DatabaseSeeder extends Seeder
                 'note' => 'Menu favorit makan siang & tanggal tua mahasiswa. Pasokan telur & kecap aman untuk 9.3 hari.',
                 'confidence' => 0.90,
             ],
-            'Magelangan Goreng Warkop' => [
+            'Magelangan Goreng Spesial' => [
                 'predicted_demand_qty' => 11,
                 'target_stock' => 17,
                 'current_stock' => 18,

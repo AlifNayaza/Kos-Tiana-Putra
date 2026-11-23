@@ -252,7 +252,7 @@ def run_prediction():
                 note = (
                     f"Stok kritis ({current_stock} {unit}, persediaan sisa ~{days_of_supply} hari). "
                     f"Target persediaan 7 hari: {target_stock} {unit}. "
-                    f"Segera restock +{recommended_restock} {unit} ke gudang warkop."
+                    f"Segera restock +{recommended_restock} {unit} ke gudang kios."
                 )
         elif recommended_restock > 0:
             status = 'waspada'

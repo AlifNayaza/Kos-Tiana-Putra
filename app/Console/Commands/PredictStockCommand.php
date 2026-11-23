@@ -10,7 +10,7 @@ class PredictStockCommand extends Command
 {
     protected $signature = 'stok:prediksi {--redetect : Abaikan cache dan deteksi ulang executable Python}';
 
-    protected $description = 'Jalankan model Machine Learning (Python) untuk memprediksi kebutuhan stok warkop & galon 7 hari ke depan (FR-13)';
+    protected $description = 'Jalankan model Machine Learning (Python) untuk memprediksi kebutuhan stok kios & galon 7 hari ke depan (FR-13)';
 
     private const PYTHON_CACHE_KEY = 'stok_prediksi_python_bin';
 

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('page_title', 'Rekap Penjualan & Laporan Finansial')
-@section('page_subtitle', 'Analisis komprehensif penerimaan uang sewa, omzet warkop harian, dan item terlaris')
+@section('page_subtitle', 'Analisis komprehensif penerimaan uang sewa, omzet kios harian, dan item terlaris')
 
 @section('content')
 <div class="space-y-6">
@@ -48,7 +48,7 @@
             <div class="mt-2 text-2xl font-extrabold text-brand tabular-nums">
                 Rp {{ number_format($grandTotalRevenue, 0, ',', '.') }}
             </div>
-            <p class="text-2xs text-ink-faint mt-1">Gabungan sewa kamar lunas + omzet warkop</p>
+            <p class="text-2xs text-ink-faint mt-1">Gabungan sewa kamar lunas + omzet kios</p>
         </div>
 
         <!-- Card 2: Sewa Kamar Terkumpul -->
@@ -62,7 +62,7 @@
             </p>
         </div>
 
-        <!-- Card 3: Penjualan Warkop & Galon -->
+        <!-- Card 3: Penjualan Kios & Galon -->
         <div class="bg-surface p-5 rounded-2xl border border-line shadow-xs flex flex-col justify-between">
             <span class="text-xs font-semibold text-ink-soft uppercase tracking-wider">Omzet Layanan Kamar & Galon</span>
             <div class="mt-2 text-2xl font-extrabold text-ochre-ink tabular-nums">
@@ -78,7 +78,7 @@
     <div class="bg-surface rounded-2xl border border-line shadow-xs p-6">
         <div class="flex items-center justify-between pb-4 border-b border-line">
             <div>
-                <h3 class="font-bold text-sm text-ink">Tren Omzet Harian Layanan Warkop & Galon</h3>
+                <h3 class="font-bold text-sm text-ink">Tren Omzet Harian Layanan Kios & Galon</h3>
                 <p class="text-xs text-ink-soft">Pergerakan transaksi harian bulan {{ \Carbon\Carbon::create(null, $selectedMonth)->translatedFormat('F') }} {{ $selectedYear }}</p>
             </div>
             <span class="text-xs font-bold text-brand bg-brand-wash px-2.5 py-1 rounded-lg border border-brand/20">
@@ -97,7 +97,7 @@
         <!-- Left: Rincian Omzet per Kategori (1 Col) -->
         <div class="bg-surface rounded-2xl border border-line shadow-xs p-5">
             <h3 class="font-bold text-sm text-ink">Distribusi Kategori Layanan</h3>
-            <p class="text-xs text-ink-soft mb-4">Porsi kontribusi omzet warkop & galon</p>
+            <p class="text-xs text-ink-soft mb-4">Porsi kontribusi omzet kios & galon</p>
 
             <div class="space-y-4">
                 @php

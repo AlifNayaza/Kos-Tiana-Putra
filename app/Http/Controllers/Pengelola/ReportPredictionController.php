@@ -49,7 +49,7 @@ class ReportPredictionController extends Controller
             ->whereIn('status', ['menunggu', 'menunggak'])
             ->sum('amount');
 
-        // 2. Penjualan Layanan Warkop & Galon pada Periode Terpilih (rentang tanggal agar memakai indeks)
+        // 2. Penjualan Layanan Kios & Galon pada Periode Terpilih (rentang tanggal agar memakai indeks)
         $completedOrders = fn () => Order::where('status', 'selesai')
             ->whereBetween('created_at', [$periodStart, $periodEnd]);
 

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 class CatalogManagementController extends Controller
 {
     /**
-     * Tampilkan katalog menu warkop & galon untuk pengelolaan (FR-06).
+     * Tampilkan katalog menu kios & galon untuk pengelolaan (FR-06).
      */
     public function index(Request $request)
     {

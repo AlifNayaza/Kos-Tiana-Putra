@@ -73,7 +73,7 @@
 }
 
 /* ------------------------------------------------------------------ */
-/* Tema peran: petugas (warkop) memakai cokelat kopi agar langsung      */
+/* Tema peran: petugas (kios) memakai cokelat kopi agar langsung      */
 /* terasa "mode kerja" berbeda dari panel pengelola dan penghuni.      */
 /* ------------------------------------------------------------------ */
 html[data-role='petugas'] {

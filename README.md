@@ -1,6 +1,6 @@
 # Kos Tiana Putra
 
-Sistem informasi dan manajemen operasional terpadu untuk kos-kosan berbasis web. Aplikasi ini mengintegrasikan interaksi harian antara tiga pihak dalam satu platform: **Pemilik/Pengelola Kos**, **Petugas Layanan & Warkop**, serta **Penghuni Kos**.
+Sistem informasi dan manajemen operasional terpadu untuk kos-kosan berbasis web. Aplikasi ini mengintegrasikan interaksi harian antara tiga pihak dalam satu platform: **Pemilik/Pengelola Kos**, **Petugas Layanan & Kios**, serta **Penghuni Kos**.
 
 Proyek ini dibangun menggunakan **Laravel**, **Tailwind CSS v4**, **Alpine.js**, dan model kecerdasan buatan berbasis **Python** untuk membantu perencanaan stok kebutuhan kamar.
 
@@ -12,21 +12,21 @@ Aplikasi ini dirancang sesuai kebutuhan kerja nyata tiap peran:
 
 ### 1. Panel Pengelola Kos (Desktop-First)
 Dirancang untuk pemilik atau pengelola kos agar dapat memantau dan mengambil keputusan operasional dengan cepat:
-- **Ringkasan Keuangan & Okupansi:** Melihat pemasukan sewa kamar, omzet penjualan warkop/galon, serta status kamar (terisi, kosong, atau perbaikan).
+- **Ringkasan Keuangan & Okupansi:** Melihat pemasukan sewa kamar, omzet penjualan kios/galon, serta status kamar (terisi, kosong, atau perbaikan).
 - **Manajemen Kamar & Penghuni:** Mendata fasilitas kamar, tarif bulanan, dan profil penyewa beserta kontak daruratnya.
 - **Pengelolaan Tagihan Sewa:** Menerbitkan tagihan bulanan otomatis, memantau jatuh tempo, memeriksa bukti transfer, dan menandai status lunas.
-- **Rekomendasi Belanja & Prediksi Stok:** Memperkirakan kebutuhan galon air dan bahan warkop untuk 7 hari ke depan dengan model Machine Learning, dilengkapi daftar belanja yang siap dibagikan ke WhatsApp agen/petugas.
+- **Rekomendasi Belanja & Prediksi Stok:** Memperkirakan kebutuhan galon air dan bahan kios untuk 7 hari ke depan dengan model Machine Learning, dilengkapi daftar belanja yang siap dibagikan ke WhatsApp agen/petugas.
 
 ### 2. Panel Petugas Layanan (Mobile Work-Tool)
 Dirancang khusus untuk ponsel pintar (*smartphone*) agar mudah dioperasikan satu tangan saat petugas berkeliling:
-- **Antrean Tugas:** Menerima pesanan galon dan menu warkop secara langsung tanpa perlu memuat ulang halaman (*auto-refresh*).
+- **Antrean Tugas:** Menerima pesanan galon dan menu kios secara langsung tanpa perlu memuat ulang halaman (*auto-refresh*).
 - **Pengelolaan Stok Fisik:** Mencatat barang masuk, barang rusak, serta mencocokkan stok fisik (*stock opname*) dengan perhitungan selisih otomatis.
 - **Riwayat Pengantaran:** Rekapitulasi pesanan selesai yang dikelompokkan per tanggal beserta pemisahan pembayaran tunai dan QRIS.
 
 ### 3. Aplikasi Penghuni Kos (Mobile-First)
 Didesain ramah ponsel untuk kemudahan aktivitas harian anak kos:
 - **Pesan Galon Cepat:** Tombol pesan ulang galon air dalam 1 ketukan agar kamar tidak kehabisan air minum.
-- **Pesan Menu Warkop:** Memilih makanan, camilan, dan minuman dengan opsi catatan khusus (misalnya tingkat kepedasan atau es).
+- **Pesan Menu Kios:** Memilih makanan, camilan, dan minuman dengan opsi catatan khusus (misalnya tingkat kepedasan atau es).
 - **Pelacakan Status Pesanan:** Memantau pesanan dari tahap menunggu, diproses, sedang diantar ke kamar, hingga selesai.
 - **Tagihan Sewa & Pembayaran:** Memeriksa rincian biaya sewa bulanan dan mengunggah foto bukti pembayaran secara praktis.
 
@@ -104,7 +104,7 @@ Akun hasil seeder (sandi semuanya `password`):
 | Peran | Email |
 |---|---|
 | Pengelola Kos (Pemilik) | `pengelola@kostiana.com` |
-| Petugas Lapangan (Warkop & Layanan) | `petugas@kostiana.com` |
+| Petugas Lapangan (Kios & Layanan) | `petugas@kostiana.com` |
 | Penghuni Kos (Kamar A-04) | `penghuni@kostiana.com` |
 
 Penghuni baru yang didaftarkan pengelola mendapat **kata sandi sementara acak** (tampil sekali di halaman Data Penghuni)

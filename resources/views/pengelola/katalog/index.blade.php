@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('page_title', 'Katalog Menu Warkop & Stok Galon')
-@section('page_subtitle', 'Kelola daftar menu makanan, racikan minuman warkop, air galon, dan batas minimum stok')
+@section('page_title', 'Katalog Menu Kios & Stok Galon')
+@section('page_subtitle', 'Kelola daftar menu makanan, racikan minuman kios, air galon, dan batas minimum stok')
 
 @section('content')
 <div class="space-y-6" @if(request()->boolean('baru')) x-init="$nextTick(() => { openCreate() })" @endif x-data="{
