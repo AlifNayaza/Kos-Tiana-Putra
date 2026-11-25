@@ -163,8 +163,8 @@
                 <a href="{{ route('pengelola.laporan.index') }}" class="text-xs font-semibold text-brand hover:underline underline-offset-2">Laporan</a>
             </div>
             <dl class="mt-4 space-y-2 text-sm">
-                <div class="flex items-baseline gap-2"><dt class="text-ink-soft">Sewa masuk</dt><span class="ledger-dots"></span><dd class="font-mono font-semibold tabular-nums text-ink">{{ $rp($rentIncomeThisMonth) }}</dd></div>
-                <div class="flex items-baseline gap-2"><dt class="text-ink-soft">Kios &amp; galon</dt><span class="ledger-dots"></span><dd class="font-mono font-semibold tabular-nums text-ink">{{ $rp($serviceSalesThisMonth) }}</dd></div>
+                <div class="flex items-baseline gap-2"><dt class="flex flex-1 items-baseline gap-2 text-ink-soft"><span>Sewa masuk</span><span class="ledger-dots" aria-hidden="true"></span></dt><dd class="font-mono font-semibold tabular-nums text-ink">{{ $rp($rentIncomeThisMonth) }}</dd></div>
+                <div class="flex items-baseline gap-2"><dt class="flex flex-1 items-baseline gap-2 text-ink-soft"><span>Kios &amp; galon</span><span class="ledger-dots" aria-hidden="true"></span></dt><dd class="font-mono font-semibold tabular-nums text-ink">{{ $rp($serviceSalesThisMonth) }}</dd></div>
             </dl>
             <div class="my-3 border-t-2 border-dashed border-line"></div>
             <div class="flex items-baseline justify-between gap-2">
