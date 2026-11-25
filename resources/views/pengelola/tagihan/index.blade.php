@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('page_title', 'Manajemen Tagihan & Pembayaran Sewa')
-@section('page_subtitle', 'Verifikasi bukti transfer, pemantauan jatuh tempo, dan generate tagihan sewa bulanan')
+@section('page_title', 'Tagihan')
+@section('page_subtitle', 'Periksa bukti transfer, pantau jatuh tempo, dan terbitkan tagihan bulanan')
 
 @section('content')
 <div class="space-y-6" @if(request()->boolean('baru')) x-init="$nextTick(() => { generateModalOpen = true })" @endif x-data="{
@@ -114,12 +114,12 @@
     <!-- Filter & Action Header -->
     <div class="bg-surface p-4 sm:p-5 rounded-2xl border border-line shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <!-- Form Filter Periode, Status & Pencarian -->
-        <form method="GET" action="{{ route('pengelola.tagihan.index') }}" class="flex flex-wrap items-center gap-3">
+        <form method="GET" action="{{ route('pengelola.tagihan.index') }}" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3">
             <!-- Bulan -->
             <div>
                 <label for="month" class="sr-only">Bulan</label>
                 <select name="month" id="month" onchange="this.form.submit()" 
-                        class="text-xs font-semibold rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none py-2 pl-3 pr-8 bg-canvas">
+                        class="w-full text-xs font-semibold rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none py-2 pl-3 pr-8 bg-canvas">
                     <option value="semua" {{ $monthFilter === 'semua' ? 'selected' : '' }}>Semua bulan</option>
                     @for($m = 1; $m <= 12; $m++)
                         <option value="{{ $m }}" {{ $monthFilter == $m ? 'selected' : '' }}>
@@ -133,7 +133,7 @@
             <div>
                 <label for="year" class="sr-only">Tahun</label>
                 <select name="year" id="year" onchange="this.form.submit()" 
-                        class="text-xs font-semibold rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none py-2 pl-3 pr-8 bg-canvas">
+                        class="w-full text-xs font-semibold rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none py-2 pl-3 pr-8 bg-canvas">
                     <option value="semua" {{ $yearFilter === 'semua' ? 'selected' : '' }}>Semua tahun</option>
                     @foreach([2025, 2026, 2027] as $y)
                         <option value="{{ $y }}" {{ $yearFilter == $y ? 'selected' : '' }}>{{ $y }}</option>
@@ -142,10 +142,10 @@
             </div>
 
             <!-- Status -->
-            <div>
+            <div class="col-span-2 sm:col-span-1">
                 <label for="status" class="sr-only">Status</label>
                 <select name="status" id="status" onchange="this.form.submit()" 
-                        class="text-xs font-semibold rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none py-2 pl-3 pr-8 bg-canvas">
+                        class="w-full text-xs font-semibold rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none py-2 pl-3 pr-8 bg-canvas">
                     <option value="semua" {{ $statusFilter === 'semua' ? 'selected' : '' }}>Semua Status</option>
                     <option value="menunggu" {{ $statusFilter === 'menunggu' ? 'selected' : '' }}>Menunggu Bayar</option>
                     <option value="lunas" {{ $statusFilter === 'lunas' ? 'selected' : '' }}>Lunas Terverifikasi</option>
@@ -155,9 +155,9 @@
             </div>
 
             <!-- Search -->
-            <div class="relative">
-                <input type="text" name="q" value="{{ $search }}" placeholder="Cari kode/kamar/nama..." 
-                       class="text-xs rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none pl-8 pr-4 py-2 bg-canvas w-48 sm:w-56">
+            <div class="relative col-span-2 sm:col-span-1">
+                <input type="text" name="q" value="{{ $search }}" placeholder="Cari kode, kamar, atau nama" 
+                       class="text-xs rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none pl-8 pr-4 py-2 bg-canvas w-full sm:w-56">
                 <svg class="w-4 h-4 text-ink-faint absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
@@ -286,7 +286,7 @@
 
                                         <!-- Tombol Konfirmasi Lunas -->
                                         <form action="{{ route('pengelola.tagihan.confirm', $bill->id) }}" method="POST" 
-                                              onsubmit="return confirm('Konfirmasi penerimaan pembayaran sewa sebesar {{ $bill->formatted_amount }} untuk {{ $bill->room->room_number }}?');">
+                                              onsubmit="return confirm(@js('Konfirmasi penerimaan pembayaran sewa sebesar ' . $bill->formatted_amount . ' untuk ' . $bill->room->room_number . '?'));">
                                             @csrf
                                             <button type="submit" 
                                                     class="inline-flex items-center space-x-1 text-xs font-bold text-surface bg-brand hover:bg-brand-deep px-3 py-1.5 rounded-lg shadow-xs transition-colors text-surface">
@@ -300,7 +300,7 @@
                                         @if($bill->status !== 'menunggak')
                                             <!-- Tombol Tandai Menunggak -->
                                             <form action="{{ route('pengelola.tagihan.overdue', $bill->id) }}" method="POST" 
-                                                  onsubmit="return confirm('Tandai tagihan {{ $bill->bill_code }} sebagai Menunggak?');">
+                                                  onsubmit="return confirm(@js('Tandai tagihan ' . $bill->bill_code . ' sebagai Menunggak?'));">
                                                 @csrf
                                                 <button type="submit" 
                                                         class="text-xs font-semibold text-alert hover:text-alert bg-alert-wash hover:bg-alert-wash/80 px-2.5 py-1.5 rounded-lg border border-alert/20 transition-colors" title="Tandai Menunggak">
@@ -405,7 +405,7 @@
 
                     <div class="p-3 bg-brand-wash rounded-xl border border-brand/20 text-xs text-brand">
                         <p class="font-semibold">Informasi Sistem:</p>
-                        <p class="text-2xs mt-0.5">Sistem akan otomatis men-generate tagihan sebesar harga sewa masing-masing kamar dan mengirimkan notifikasi ke aplikasi seluruh penghuni aktif.</p>
+                        <p class="text-2xs mt-0.5">Sistem akan otomatis menerbitkan tagihan sebesar harga sewa masing-masing kamar dan mengirimkan notifikasi ke aplikasi seluruh penghuni aktif.</p>
                     </div>
 
                     <div class="pt-4 border-t border-line flex items-center justify-end space-x-3">
@@ -447,7 +447,7 @@
                 </div>
 
                 <div class="mt-4 flex items-center justify-center bg-canvas rounded-xl overflow-hidden max-h-96">
-                    <img :src="proofImageUrl" alt="Bukti Transfer" class="object-contain max-h-96 w-full">
+                    <img :src="proofImageUrl || null" alt="Bukti Transfer" class="object-contain max-h-96 w-full">
                 </div>
 
                 <div class="mt-4 pt-3 border-t border-line flex justify-end">

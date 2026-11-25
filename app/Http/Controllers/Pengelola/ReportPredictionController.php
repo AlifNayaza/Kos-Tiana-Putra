@@ -170,17 +170,18 @@ class ReportPredictionController extends Controller
         $waLines[] = "_Dihitung otomatis berdasarkan rata-rata pesanan penghuni Kos Tiana Putra 1_";
         $waShoppingText = implode("\n", $waLines);
 
-        // Jejak data yang dipelajari model: total barang terjual per hari, 30 hari terakhir
-        // (sumber sama dengan skrip Python: pesanan berstatus selesai). Satu query teragregasi.
-        $from = Carbon::now()->subDays(29)->startOfDay();
+        // Jejak data yang dipelajari model: total barang terjual per hari, 30 hari penuh terakhir
+        // (sumber dan rentang sama dengan skrip Python: pesanan selesai, hari ini tidak ikut). Satu query teragregasi.
+        $from = Carbon::now()->subDays(30)->startOfDay();
         $soldPerDay = OrderItem::query()
             ->join('orders', 'orders.id', '=', 'order_items.order_id')
             ->where('orders.status', 'selesai')
             ->where('orders.created_at', '>=', $from)
+            ->where('orders.created_at', '<', Carbon::today())
             ->selectRaw('DATE(orders.created_at) as d, SUM(order_items.quantity) as q')
             ->groupBy('d')
             ->pluck('q', 'd');
-        $history = collect(range(29, 0))
+        $history = collect(range(30, 1))
             ->map(fn ($i) => (int) ($soldPerDay[Carbon::now()->subDays($i)->toDateString()] ?? 0))
             ->values();
 

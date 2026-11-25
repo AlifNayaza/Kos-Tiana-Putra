@@ -42,6 +42,22 @@ class TenantAndStockTest extends TestCase
         $this->assertSame('terisi', $room->fresh()->status);
     }
 
+    public function test_confirm_dialogs_stay_valid_for_names_with_apostrophes(): void
+    {
+        $pengelola = $this->makeUser('pengelola');
+        $room = $this->makeRoom(['status' => 'tersedia']);
+        $this->actingAs($pengelola)->post(route('pengelola.penghuni.store'), $this->tenantPayload($room, ['name' => "Ma'ruf Nur'aini"]));
+
+        $html = $this->get(route('pengelola.penghuni.index'))->assertOk()->getContent();
+
+        // Apostrof di dalam confirm('...') akan memutus string JavaScript, dialog tidak muncul,
+        // dan reset sandi/checkout langsung terkirim. Teks harus di-encode dengan @js.
+        $this->assertStringNotContainsString("confirm('Reset kata sandi Ma&#039;ruf", $html);
+        $apos = '\u0027';
+        $this->assertStringContainsString("Reset kata sandi Ma{$apos}ruf Nur{$apos}aini", $html);
+        $this->assertStringContainsString("Checkout untuk Ma{$apos}ruf Nur{$apos}aini", $html);
+    }
+
     public function test_cannot_assign_an_occupied_or_under_repair_room(): void
     {
         $pengelola = $this->makeUser('pengelola');

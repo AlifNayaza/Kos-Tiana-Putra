@@ -32,9 +32,9 @@
                     
                     <!-- Baris Atas Nota: ID & Status Badge -->
                     <div class="flex items-start justify-between gap-3 pb-3 border-b border-line">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono text-xs font-bold text-ink">{{ $activeBill->bill_code }}</span>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span class="font-mono text-xs font-bold text-ink whitespace-nowrap">{{ $activeBill->bill_code }}</span>
                                 <x-status-badge :status="$activeBill->effective_status" :label="$activeBill->status_badge['label']" />
                             </div>
                             <h2 class="text-sm sm:text-base font-bold text-ink mt-1">
@@ -45,10 +45,10 @@
                             </p>
                         </div>
 
-                        <div class="text-right">
-                            <span class="text-2xs text-ink-faint block font-medium">Jatuh Tempo</span>
-                            <span class="text-xs font-semibold {{ $activeBill->is_overdue ? 'text-alert' : 'text-ink' }}">
-                                {{ $activeBill->due_date ? $activeBill->due_date->translatedFormat('d F Y') : '-' }}
+                        <div class="text-right shrink-0">
+                            <span class="text-2xs text-ink-faint block font-medium">Jatuh tempo</span>
+                            <span class="text-xs font-semibold whitespace-nowrap {{ $activeBill->is_overdue ? 'text-alert' : 'text-ink' }}">
+                                {{ $activeBill->due_date ? $activeBill->due_date->translatedFormat('d M Y') : '-' }}
                             </span>
                         </div>
                     </div>
@@ -148,9 +148,9 @@
                     @forelse($billsHistory as $bill)
                         <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
                             <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <span class="font-bold text-ink">{{ $bill->period_label }}</span>
-                                    <span class="font-mono text-2xs text-ink-faint select-all">{{ $bill->bill_code }}</span>
+                                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                    <span class="font-bold text-ink whitespace-nowrap">{{ $bill->period_label }}</span>
+                                    <span class="font-mono text-2xs text-ink-faint select-all whitespace-nowrap">{{ $bill->bill_code }}</span>
                                 </div>
                                 <p class="text-2xs text-ink-soft mt-0.5">
                                     Jatuh tempo: {{ $bill->due_date ? $bill->due_date->translatedFormat('d M Y') : '-' }}
@@ -220,7 +220,7 @@
                     <ol class="list-decimal list-inside space-y-1 text-2xs leading-relaxed text-ink-soft">
                         <li>Transfer nominal tagihan ke rekening BCA di atas.</li>
                         <li>Simpan tangkapan layar atau struk bukti transfer.</li>
-                        <li>Klik <strong>Unggah Bukti Pembayaran</strong> di samping.</li>
+                        <li>Tekan tombol <strong>Unggah Bukti Pembayaran</strong> pada kartu tagihan.</li>
                     </ol>
                 </div>
             </div>

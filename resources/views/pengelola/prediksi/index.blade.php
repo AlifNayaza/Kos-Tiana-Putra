@@ -146,7 +146,7 @@
                     <polyline class="ml-forecast" points="{{ $lastX }},{{ $lastY }} {{ $W }},{{ $fcY }}" fill="none" stroke="#c98a2b" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"/>
                     <circle class="ml-dot" cx="{{ $W - 3 }}" cy="{{ $fcY }}" r="3.5" fill="#c98a2b"/>
                     <text x="0" y="{{ $H + 13 }}" font-size="10" fill="rgb(255 255 255 / .6)">30 hari lalu</text>
-                    <text x="{{ $lastX }}" y="{{ $H + 13 }}" font-size="10" fill="rgb(255 255 255 / .85)" text-anchor="middle">hari ini</text>
+                    <text x="{{ $lastX }}" y="{{ $H + 13 }}" font-size="10" fill="rgb(255 255 255 / .85)" text-anchor="middle">kemarin</text>
                     <text x="{{ $W }}" y="{{ $H + 13 }}" font-size="10" fill="#e0b46a" text-anchor="end">+7 hari</text>
                 </svg>
                 <dl class="mt-2 sm:mt-3 grid grid-cols-3 gap-1.5 sm:gap-2 text-center">

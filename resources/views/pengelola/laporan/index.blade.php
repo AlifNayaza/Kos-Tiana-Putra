@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('page_title', 'Rekap Penjualan & Laporan Finansial')
-@section('page_subtitle', 'Analisis komprehensif penerimaan uang sewa, omzet kios harian, dan item terlaris')
+@section('page_title', 'Laporan')
+@section('page_subtitle', 'Pemasukan sewa dan penjualan kios per bulan, beserta menu terlaris')
 
 @section('content')
 <div class="space-y-6">
@@ -64,7 +64,7 @@
 
         <!-- Card 3: Penjualan Kios & Galon -->
         <div class="bg-surface p-5 rounded-2xl border border-line shadow-xs flex flex-col justify-between">
-            <span class="text-xs font-semibold text-ink-soft uppercase tracking-wider">Omzet Layanan Kamar & Galon</span>
+            <span class="text-xs font-semibold text-ink-soft uppercase tracking-wider">Omzet Kios & Galon</span>
             <div class="mt-2 text-2xl font-extrabold text-ochre-ink tabular-nums">
                 Rp {{ number_format($totalServiceSales, 0, ',', '.') }}
             </div>
@@ -88,6 +88,12 @@
 
         <div class="mt-4 relative h-72 w-full">
             <canvas id="dailySalesChart"></canvas>
+            @if($totalServiceSales <= 0)
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center bg-surface/80 rounded-xl px-4">
+                    <p class="text-sm font-semibold text-ink">Belum ada penjualan kios pada periode ini</p>
+                    <p class="text-xs text-ink-soft mt-1">Grafik terisi setelah ada pesanan yang selesai diantar.</p>
+                </div>
+            @endif
         </div>
     </div>
 
@@ -104,7 +110,7 @@
                     $safeSales = max($totalServiceSales, 1);
                     $galonPct = round(($galonSales / $safeSales) * 100);
                     $foodPct = round(($foodSales / $safeSales) * 100);
-                    $drinkPct = 100 - $galonPct - $foodPct;
+                    $drinkPct = $totalServiceSales > 0 ? 100 - $galonPct - $foodPct : 0;
                 @endphp
 
                 <!-- Galon -->
@@ -274,6 +280,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 },
                 y: {
                     beginAtZero: true,
+                    suggestedMax: 10000,
                     grid: {
                         color: '#dbe1dc'
                     },
@@ -283,6 +290,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             size: 11
                         },
                         color: '#55645f',
+                        precision: 0,
                         callback: function (value) {
                             if (value >= 1000) {
                                 return 'Rp ' + (value / 1000).toFixed(0) + ' rb';

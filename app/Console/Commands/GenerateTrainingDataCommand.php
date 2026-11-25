@@ -268,7 +268,7 @@ class GenerateTrainingDataCommand extends Command
             return 0;
         } catch (\Exception $e) {
             DB::rollBack();
-            $this->error("Gagal men-generate data pelatihan: " . $e->getMessage());
+            $this->error("Gagal membuat data pelatihan: " . $e->getMessage());
             return 1;
         }
     }

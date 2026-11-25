@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('page_title', 'Manajemen Data Penghuni')
-@section('page_subtitle', 'Pendaftaran penghuni baru, data kontak darurat, dan alokasi kamar kos')
+@section('page_title', 'Penghuni')
+@section('page_subtitle', 'Data penghuni, kontak darurat, dan kamar yang ditempati')
 
 @section('content')
 <div class="space-y-6" @if(request()->boolean('baru')) x-init="$nextTick(() => { createModalOpen = true })" @endif x-data="{
@@ -173,7 +173,7 @@
 
                                     @if($tenant->is_active)
                                         <form action="{{ route('pengelola.penghuni.reset_password', $tenant->id) }}" method="POST"
-                                              onsubmit="return confirm('Reset kata sandi {{ $tenant->user->name }} ke kata sandi sementara?');">
+                                              onsubmit="return confirm(@js('Reset kata sandi ' . $tenant->user->name . ' ke kata sandi sementara?'));">
                                             @csrf
                                             <button type="submit" class="text-xs font-semibold text-ink hover:text-brand bg-canvas hover:bg-brand-wash px-2.5 py-1.5 rounded-lg border border-line transition-colors">
                                                 Reset Sandi
@@ -181,7 +181,7 @@
                                         </form>
 
                                         <form action="{{ route('pengelola.penghuni.checkout', $tenant->id) }}" method="POST" 
-                                              onsubmit="return confirm('Apakah Anda yakin ingin memproses Checkout untuk {{ $tenant->user->name }}? Kamar {{ $tenant->room->room_number ?? '' }} akan otomatis berstatus Tersedia kembali.');">
+                                              onsubmit="return confirm(@js('Apakah Anda yakin ingin memproses Checkout untuk ' . $tenant->user->name . '? ' . ($tenant->room->room_number ?? 'Kamarnya') . ' akan otomatis berstatus Tersedia kembali.'));">
                                             @csrf
                                             <button type="submit" class="text-xs font-semibold text-alert hover:text-alert bg-alert-wash hover:bg-alert-wash/80 px-2.5 py-1.5 rounded-lg border border-alert/20 transition-colors">
                                                 Checkout

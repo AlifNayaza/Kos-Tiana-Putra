@@ -79,8 +79,8 @@
                     <div class="absolute top-0 left-0 bottom-0 w-1.5 bg-alert"></div>
                     <div class="flex items-start justify-between gap-3 pl-1">
                         <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono text-xs text-ink-soft font-semibold">{{ $activeBill->bill_code }}</span>
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span class="font-mono text-xs text-ink-soft font-semibold whitespace-nowrap">{{ $activeBill->bill_code }}</span>
                                 <x-status-badge status="menunggak" label="Menunggak" />
                             </div>
                             <h2 class="text-sm sm:text-base font-bold text-ink mt-1.5">
@@ -98,7 +98,7 @@
                         </div>
                     </div>
                     <div class="mt-4 pt-3 border-t border-line flex items-center justify-between pl-1">
-                        <span class="text-xs text-ink-soft">Sewa kamar {{ $room ? $room->room_number : '' }}</span>
+                        <span class="text-xs text-ink-soft">Sewa {{ $room ? $room->room_number : 'kamar' }}</span>
                         <a href="{{ route('penghuni.tagihan') }}" 
                            class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-brand hover:bg-brand-deep text-surface rounded-xl text-xs font-semibold transition-colors">
                             Bayar sekarang
@@ -111,8 +111,8 @@
                 <div class="bg-surface rounded-xl border border-line p-4 sm:p-5 text-ink shadow-xs">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono text-xs text-ink-soft">{{ $activeBill->bill_code }}</span>
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span class="font-mono text-xs text-ink-soft whitespace-nowrap">{{ $activeBill->bill_code }}</span>
                                 <x-status-badge status="menunggu_verifikasi" label="Menunggu Verifikasi" />
                             </div>
                             <h2 class="text-sm sm:text-base font-bold text-ink mt-1.5">
@@ -161,8 +161,8 @@
                 <div class="bg-surface rounded-xl border border-line p-4 sm:p-5 text-ink shadow-xs">
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono text-xs text-ink-soft">{{ $activeBill->bill_code }}</span>
+                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                <span class="font-mono text-xs text-ink-soft whitespace-nowrap">{{ $activeBill->bill_code }}</span>
                                 <x-status-badge status="menunggu" label="Menunggu Pembayaran" />
                             </div>
                             <h2 class="text-sm sm:text-base font-bold text-ink mt-1.5">
@@ -210,7 +210,7 @@
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                    <span class="font-mono text-xs font-semibold text-ink break-all">{{ $ord->order_code }}</span>
+                                    <span class="font-mono text-xs font-semibold text-ink whitespace-nowrap">{{ $ord->order_code }}</span>
                                     @if($ord->order_type === 'quick_galon')
                                         <span class="text-2xs font-medium text-ink-soft bg-canvas px-2 py-0.5 rounded-full border border-line">Galon</span>
                                     @endif

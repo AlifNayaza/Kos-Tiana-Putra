@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('page_title', 'Katalog Menu Kios & Stok Galon')
-@section('page_subtitle', 'Kelola daftar menu makanan, racikan minuman kios, air galon, dan batas minimum stok')
+@section('page_title', 'Menu & Galon')
+@section('page_subtitle', 'Makanan, minuman, dan galon yang dijual di kios, lengkap dengan harga dan stok')
 
 @section('content')
 <div class="space-y-6" @if(request()->boolean('baru')) x-init="$nextTick(() => { openCreate() })" @endif x-data="{
@@ -211,7 +211,7 @@
                         Edit<span class="hidden sm:inline"> Menu</span>
                     </button>
 
-                    <form action="{{ route('pengelola.katalog.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Hapus menu {{ $item->name }} dari katalog?');">
+                    <form action="{{ route('pengelola.katalog.destroy', $item->id) }}" method="POST" onsubmit="return confirm(@js('Hapus menu ' . $item->name . ' dari katalog?'));">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="text-xs font-semibold text-alert hover:text-alert p-1.5 rounded-lg hover:bg-alert-wash transition-colors">

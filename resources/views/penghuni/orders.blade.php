@@ -111,8 +111,8 @@
                 <!-- Baris Atas: ID & Status -->
                 <div class="flex items-start justify-between gap-3 pb-3 border-b border-line">
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span class="font-mono text-xs font-bold text-ink">{{ $order->order_code }}</span>
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span class="font-mono text-xs font-bold text-ink whitespace-nowrap">{{ $order->order_code }}</span>
                             @if($order->order_type === 'quick_galon')
                                 <span class="text-2xs font-medium text-ink-soft bg-canvas px-2 py-0.5 rounded-full border border-line">
                                     Galon
@@ -200,7 +200,7 @@
             <div class="bg-surface rounded-xl border border-line p-4 text-ink shadow-xs space-y-3">
                 <div class="flex items-start justify-between gap-3 pb-2.5 border-b border-line">
                     <div>
-                        <span class="font-mono text-xs font-bold text-ink">{{ $order->order_code }}</span>
+                        <span class="font-mono text-xs font-bold text-ink whitespace-nowrap">{{ $order->order_code }}</span>
                         <p class="text-2xs text-ink-faint mt-0.5">
                             {{ $order->created_at->translatedFormat('d M Y, H:i') }}
                         </p>

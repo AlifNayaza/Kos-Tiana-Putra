@@ -153,12 +153,15 @@ def run_prediction():
         conn.close()
         return
 
-    # 2. Tentukan rentang waktu 30 hari terakhir (Hari ke-1 s/d Hari ke-30)
+    # 2. Tentukan rentang 30 hari penuh terakhir (kemarin mundur 30 hari).
+    #    Hari ini tidak ikut karena belum selesai: saat dijalankan pukul 00.05 penjualannya
+    #    hampir selalu nol dan akan menarik rata-rata serta tren ke bawah.
     now = datetime.datetime.now()
     now_str = now.strftime('%Y-%m-%d %H:%M:%S')
-    end_date = now.date()
+    end_date = now.date() - datetime.timedelta(days=1)
     start_date = end_date - datetime.timedelta(days=29)
     cutoff_str = start_date.strftime('%Y-%m-%d 00:00:00')
+    until_str = now.date().strftime('%Y-%m-%d 00:00:00')
 
     # 3. Ambil total penjualan harian per item selama 30 hari terakhir
     param_placeholder = "?" if driver == "sqlite" else "%s"
@@ -171,9 +174,10 @@ def run_prediction():
         JOIN orders o ON o.id = oi.order_id
         WHERE LOWER(o.status) = 'selesai'
           AND o.created_at >= {param_placeholder}
+          AND o.created_at < {param_placeholder}
         GROUP BY oi.catalog_item_id, DATE(o.created_at)
     """
-    sales_df = pd.read_sql(sales_query, conn, params=[cutoff_str])
+    sales_df = pd.read_sql(sales_query, conn, params=[cutoff_str, until_str])
 
     # Siapkan daftar tanggal lengkap 30 hari
     kalender_30_hari = pd.date_range(start=start_date, end=end_date, freq='D')

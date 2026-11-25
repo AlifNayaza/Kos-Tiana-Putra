@@ -80,11 +80,12 @@ class EndToEndTest(unittest.TestCase):
             ],
         )
         order_id = 0
-        for days_ago in range(29, -1, -1):
+        # Hari ini sengaja diisi besar: model hanya boleh membaca 30 hari penuh sebelum hari ini.
+        for days_ago in range(30, -1, -1):
             order_id += 1
             created = (today - datetime.timedelta(days=days_ago)).strftime("%Y-%m-%d 12:00:00")
             conn.execute("INSERT INTO orders (id, status, created_at) VALUES (?,?,?)", (order_id, "selesai", created))
-            conn.execute("INSERT INTO order_items (order_id, catalog_item_id, quantity) VALUES (?,?,?)", (order_id, 1, 2))
+            conn.execute("INSERT INTO order_items (order_id, catalog_item_id, quantity) VALUES (?,?,?)", (order_id, 1, 50 if days_ago == 0 else 2))
         conn.commit()
         conn.close()
 
@@ -109,6 +110,7 @@ class EndToEndTest(unittest.TestCase):
 
         galon = rows[1]
         self.assertGreaterEqual(galon[1], 13)          # ~2 galon/hari x 7 hari
+        self.assertLessEqual(galon[1], 15)             # lonjakan hari ini (belum selesai) tidak ikut dihitung
         self.assertGreater(galon[2], 0)                # stok 4 < kebutuhan -> perlu restock
         self.assertEqual(galon[3], "kritis")
         self.assertGreaterEqual(galon[4], 0.9)         # penjualan stabil -> backtest akurat

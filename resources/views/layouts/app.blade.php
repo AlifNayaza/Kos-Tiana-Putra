@@ -37,8 +37,7 @@
                         <div class="w-10 h-10 rounded-xl bg-surface text-brand-deep flex items-center justify-center font-display font-bold text-sm shadow-sm">KT</div>
                         <div class="min-w-0">
                             <p class="flex items-center gap-1.5 font-semibold text-white text-[15px] leading-tight whitespace-nowrap">
-                                Kos Tiana Putra
-                                <span class="inline-flex items-center justify-center w-5 h-5 rounded-md bg-ochre text-ink text-[11px] font-mono font-bold">1</span>
+                                Kos Tiana Putra 1
                             </p>
                             <p class="text-2xs text-white/70 mt-0.5">Panel Pengelola</p>
                         </div>
@@ -93,7 +92,7 @@
                     <div class="min-w-0 flex-1">
                         <div class="lg:hidden relative h-6 overflow-hidden">
                             <p class="absolute inset-0 flex items-center gap-1.5 font-semibold text-ink text-[15px] transition duration-200" :class="scrolled && '-translate-y-full opacity-0'">
-                                Kos Tiana Putra <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-ochre text-ink text-[10px] font-mono font-bold">1</span>
+                                Kos Tiana Putra 1
                             </p>
                             <p class="absolute inset-0 font-display font-bold text-ink truncate transition duration-200 translate-y-full opacity-0" :class="scrolled && '!translate-y-0 !opacity-100'">@yield('page_title', 'Dashboard')</p>
                         </div>

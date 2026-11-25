@@ -178,6 +178,6 @@ class RentManagementController extends Controller
         $generatedCount = $this->bills->generateForMonth($month, $year, $request->input('due_date'));
 
         return redirect()->route('pengelola.tagihan.index', ['month' => $month, 'year' => $year])
-            ->with('success', "Berhasil men-generate {$generatedCount} tagihan sewa baru untuk seluruh penghuni aktif.");
+            ->with('success', "{$generatedCount} tagihan sewa baru berhasil diterbitkan untuk penghuni aktif.");
     }
 }

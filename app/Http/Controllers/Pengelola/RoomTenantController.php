@@ -47,7 +47,10 @@ class RoomTenantController extends Controller
             'perbaikan' => (int) ($byStatus['perbaikan'] ?? 0),
         ];
 
-        return view('pengelola.kamar.index', compact('rooms', 'stats', 'statusFilter', 'floorFilter'));
+        // Pilihan lantai mengikuti data yang ada (kamar boleh di lantai 1 sampai 10).
+        $floors = Room::query()->distinct()->orderBy('floor')->pluck('floor');
+
+        return view('pengelola.kamar.index', compact('rooms', 'stats', 'statusFilter', 'floorFilter', 'floors'));
     }
 
     /**

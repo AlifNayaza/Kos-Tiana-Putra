@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('page_title', 'Manajemen Data Kamar')
-@section('page_subtitle', 'Kelola nomor kamar, harga sewa bulanan, fasilitas, dan status ketersediaan')
+@section('page_title', 'Kamar')
+@section('page_subtitle', 'Data kamar, harga sewa, fasilitas, dan status hunian')
 
 @section('content')
 <div class="space-y-6" x-data="{ 
@@ -98,7 +98,7 @@
             <p class="text-xs font-semibold text-wait uppercase tracking-wider">Dalam Perbaikan</p>
             <div class="mt-2 flex items-baseline justify-between">
                 <span class="text-2xl font-extrabold text-ink tabular-nums">{{ $stats['perbaikan'] }}</span>
-                <span class="text-xs font-semibold text-wait">Maintenance</span>
+                <span class="text-xs font-semibold text-wait">Tidak disewakan</span>
             </div>
         </a>
     </div>
@@ -106,11 +106,11 @@
     <!-- Filter & Action Header -->
     <div class="bg-surface p-4 sm:p-5 rounded-2xl border border-line shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <!-- Floor & Status Dropdowns -->
-        <form method="GET" action="{{ route('pengelola.kamar.index') }}" class="flex flex-wrap items-center gap-3">
+        <form method="GET" action="{{ route('pengelola.kamar.index') }}" class="grid grid-cols-1 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3">
             <div>
                 <label for="status" class="sr-only">Filter Status</label>
                 <select name="status" id="status" onchange="this.form.submit()" 
-                        class="text-xs font-semibold rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none py-2 pl-3 pr-8 bg-canvas">
+                        class="w-full text-xs font-semibold rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none py-2 pl-3 pr-8 bg-canvas">
                     <option value="semua" {{ !$statusFilter || $statusFilter === 'semua' ? 'selected' : '' }}>Semua Status</option>
                     <option value="tersedia" {{ $statusFilter === 'tersedia' ? 'selected' : '' }}>Tersedia (Kosong)</option>
                     <option value="terisi" {{ $statusFilter === 'terisi' ? 'selected' : '' }}>Terisi Penghuni</option>
@@ -121,10 +121,11 @@
             <div>
                 <label for="floor" class="sr-only">Filter Lantai</label>
                 <select name="floor" id="floor" onchange="this.form.submit()" 
-                        class="text-xs font-semibold rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none py-2 pl-3 pr-8 bg-canvas">
+                        class="w-full text-xs font-semibold rounded-xl border border-line text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none py-2 pl-3 pr-8 bg-canvas">
                     <option value="" {{ !$floorFilter ? 'selected' : '' }}>Semua Lantai</option>
-                    <option value="1" {{ $floorFilter == '1' ? 'selected' : '' }}>Lantai 1</option>
-                    <option value="2" {{ $floorFilter == '2' ? 'selected' : '' }}>Lantai 2</option>
+                    @foreach($floors as $floor)
+                        <option value="{{ $floor }}" {{ (string) $floorFilter === (string) $floor ? 'selected' : '' }}>Lantai {{ $floor }}</option>
+                    @endforeach
                 </select>
             </div>
 
@@ -236,7 +237,7 @@
                     </button>
 
                     @if($room->status !== 'terisi')
-                        <form action="{{ route('pengelola.kamar.destroy', $room->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data {{ $room->room_number }}?');">
+                        <form action="{{ route('pengelola.kamar.destroy', $room->id) }}" method="POST" onsubmit="return confirm(@js('Apakah Anda yakin ingin menghapus data ' . $room->room_number . '?'));">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="text-xs font-semibold text-alert hover:text-alert p-1.5 rounded-lg hover:bg-alert-wash transition-colors">

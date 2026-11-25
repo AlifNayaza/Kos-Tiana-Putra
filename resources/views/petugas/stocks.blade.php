@@ -292,7 +292,7 @@
 
                 <!-- Barang yang dipilih -->
                 <div class="flex items-center gap-3">
-                    <img :src="selectedItem ? selectedItem.image_url : ''" alt="" class="w-11 h-11 rounded-lg object-cover bg-canvas border border-line shrink-0">
+                    <img :src="selectedItem ? selectedItem.image_url : null" alt="" class="w-11 h-11 rounded-lg object-cover bg-canvas border border-line shrink-0">
                     <div class="min-w-0 flex-1">
                         <h3 class="text-sm font-bold text-ink truncate" x-text="selectedItem ? selectedItem.name : ''"></h3>
                         <p class="text-xs text-ink-soft">Stok di aplikasi: <b class="text-ink tabular-nums" x-text="selectedItem ? selectedItem.stock : 0"></b> <span x-text="unit"></span></p>

@@ -757,7 +757,7 @@ class DatabaseSeeder extends Seeder
         // B. Pesanan Hari Ini (Live Demo Queue untuk Petugas & Penghuni)
         // 1. Pesanan 'menunggu' dari Dimas Pratama (Quick Galon)
         $todayOrder1 = Order::create([
-            'order_code' => sprintf('ORD-%s-001', Carbon::now()->format('Ymd')),
+            'order_code' => sprintf('ORD-%s-0001', Carbon::now()->format('Ymd')),
             'user_id' => $penghuniUtama->id,
             'room_number' => 'Kamar A-04',
             'order_type' => 'quick_galon',
@@ -782,7 +782,7 @@ class DatabaseSeeder extends Seeder
 
         // 2. Pesanan 'diproses' dari Kamar A-01 (Indomie & Es Teh)
         $todayOrder2 = Order::create([
-            'order_code' => sprintf('ORD-%s-002', Carbon::now()->format('Ymd')),
+            'order_code' => sprintf('ORD-%s-0002', Carbon::now()->format('Ymd')),
             'user_id' => $penghuniUsers['A-01']->id,
             'room_number' => 'Kamar A-01',
             'order_type' => 'regular',
@@ -817,7 +817,7 @@ class DatabaseSeeder extends Seeder
 
         // 3. Pesanan 'diantar' dari Kamar B-01 (Kopi Susu & Roti Bakar)
         $todayOrder3 = Order::create([
-            'order_code' => sprintf('ORD-%s-003', Carbon::now()->format('Ymd')),
+            'order_code' => sprintf('ORD-%s-0003', Carbon::now()->format('Ymd')),
             'user_id' => $penghuniUsers['B-01']->id,
             'room_number' => 'Kamar B-01',
             'order_type' => 'regular',
@@ -886,7 +886,7 @@ class DatabaseSeeder extends Seeder
         AppNotification::create([
             'user_id' => $penghuniUtama->id,
             'title' => 'Pesanan Galon Diterima',
-            'message' => 'Pesanan Quick Order #ORD-' . Carbon::now()->format('Ymd') . '-001 telah masuk antrean petugas.',
+            'message' => 'Pesanan Quick Order #ORD-' . Carbon::now()->format('Ymd') . '-0001 telah masuk antrean petugas.',
             'type' => 'order',
             'action_url' => '/penghuni/pesanan',
             'is_read' => false,
