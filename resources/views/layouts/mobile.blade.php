@@ -419,6 +419,7 @@
         <script>try { localStorage.removeItem('kos-cart-{{ Auth::id() }}'); } catch (e) {}</script>
     @endif
 
+    @include('layouts.partials.connection-status')
     @stack('scripts')
 </body>
 </html>

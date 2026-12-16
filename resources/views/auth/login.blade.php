@@ -29,6 +29,10 @@
         /* --- Animasi masuk (hanya transform/opacity, sekali jalan) --- */
         .rise { animation: login-rise .7s cubic-bezier(.2,.7,.2,1) backwards; animation-delay: calc(var(--i, 0) * 90ms + 120ms); }
         @keyframes login-rise { from { opacity: 0; transform: translateY(16px); } }
+        /* Judul adalah konten utama (LCP): hanya bergeser, tidak mulai dari transparan, dan tanpa jeda.
+           Bila mulai dari opacity 0, peramban baru menghitung judul tampil setelah animasi selesai. */
+        .rise--title { animation-name: login-slide; animation-delay: 0ms; }
+        @keyframes login-slide { from { transform: translateY(12px); } }
 
         /* Coretan di bawah "depan pintu." digambar sekali */
         .scribble path { stroke-dasharray: 220; stroke-dashoffset: 220; animation: login-draw .9s 1s cubic-bezier(.6,0,.2,1) forwards; }
@@ -86,6 +90,7 @@
             .login-door__lever { animation: none; }
             /* app.css memaksa semua animasi 0.01ms di mode ini; pudar lembut dipulihkan di sini. */
             .rise { animation-duration: .7s !important; }
+            .rise--title { animation: none !important; }
             .scribble path { animation-duration: .9s !important; }
             .login-door { animation-duration: .7s !important; }
             .login-door.is-closing { animation-duration: .3s !important; }
@@ -163,7 +168,7 @@
 
             <!-- Judul -->
             <div class="relative mt-5 lg:mt-auto lg:pt-10">
-                <h1 class="rise font-display text-balance font-bold tracking-tight leading-[1.08]
+                <h1 class="rise rise--title font-display text-balance font-bold tracking-tight leading-[1.08]
                            text-[1.65rem] max-w-[17ch]
                            lg:text-[clamp(2.4rem,3.6vw,3.6rem)] lg:max-w-[14ch]" style="--i:1">
                     Kopi hangat dan galon sampai
@@ -368,5 +373,6 @@
 
     </div>
 
+    @include('layouts.partials.connection-status')
 </body>
 </html>

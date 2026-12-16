@@ -65,6 +65,15 @@ return [
     */
     'minify_html' => (bool) env('KOS_MINIFY_HTML', true),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Kompres respons HTML dan JSON (gzip)
+    |--------------------------------------------------------------------------
+    | Matikan bila web server (misalnya Nginx) sudah mengompres respons.
+    | Respons yang sudah memiliki Content-Encoding tidak dikompres ulang.
+    */
+    'compress_responses' => (bool) env('KOS_COMPRESS_RESPONSES', true),
+
     'upload' => [
         // Disk privat (tidak dapat diakses langsung lewat URL publik).
         'proof_disk' => 'local',

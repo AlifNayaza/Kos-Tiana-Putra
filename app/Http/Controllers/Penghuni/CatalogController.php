@@ -126,6 +126,6 @@ class CatalogController extends Controller
         );
 
         return redirect()->route('penghuni.pesanan')
-            ->with('success', "Quick Order Galon #{$order->order_code} berhasil! Petugas akan segera mengantar ke {$roomNumber}.");
+            ->with('success', "Pesanan galon #{$order->order_code} berhasil dibuat! Petugas akan segera mengantar ke {$roomNumber}.");
     }
 }

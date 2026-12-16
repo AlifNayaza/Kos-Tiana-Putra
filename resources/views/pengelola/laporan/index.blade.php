@@ -230,6 +230,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const labels = {!! json_encode($dailyLabels) !!};
     const data = {!! json_encode($dailyServiceSales) !!};
 
+    whenChartVisible(ctx, function () {
     new Chart(ctx, {
         type: 'line',
         data: {
@@ -301,6 +302,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
         }
+    });
     });
 });
 </script>

@@ -16,8 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
 
-        // Padatkan HTML keluaran (lihat config kos.minify_html)
+        // Kompres respons (lapisan terluar) lalu padatkan HTML keluaran (lihat config kos.compress_responses dan kos.minify_html)
         $middleware->web(append: [
+            \App\Http\Middleware\CompressResponse::class,
             \App\Http\Middleware\MinifyHtml::class,
         ]);
     })

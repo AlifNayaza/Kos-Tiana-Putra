@@ -324,6 +324,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const rentData = {!! json_encode($rentSeries) !!};
     const salesData = {!! json_encode($salesSeries) !!};
 
+    whenChartVisible(ctx, function () {
     new Chart(ctx, {
         type: 'bar',
         data: {
@@ -413,6 +414,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
         }
+    });
     });
 });
 </script>

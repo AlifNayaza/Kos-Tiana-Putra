@@ -25,7 +25,8 @@ export default defineConfig({
                         { src: 'resources/fonts/bricolage-grotesque-700.woff2', weight: 700 },
                         { src: 'resources/fonts/bricolage-grotesque-800.woff2', weight: 800 },
                     ],
-                    preload: [{ weight: 800 }],
+                    // 700 dipakai judul halaman login dan judul bagian; 800 dipakai judul halaman (main h1).
+                    preload: [{ weight: 700 }, { weight: 800 }],
                 }),
             ],
         }),

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\CatalogItem;
 use App\Models\Order;
+use App\Models\Room;
 use App\Models\OrderItem;
 use App\Models\StockLog;
 use App\Models\User;
@@ -262,7 +263,7 @@ class OrderService
             $this->notifier->notifyRole(
                 'petugas',
                 "Pesanan #{$order->order_code} Dibatalkan",
-                "Penghuni Kamar {$order->room_number} telah membatalkan pesanan ini.",
+                "Penghuni " . Room::label($order->room_number) . " telah membatalkan pesanan ini.",
                 'order',
                 route('petugas.antrean'),
             );

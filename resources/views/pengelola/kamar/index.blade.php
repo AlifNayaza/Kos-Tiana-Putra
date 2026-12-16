@@ -302,8 +302,9 @@
                             <label class="block text-xs font-semibold text-ink mb-1">Lantai <span class="text-alert">*</span></label>
                             <select name="floor" x-model="roomForm.floor" required 
                                     class="w-full text-xs rounded-xl border border-line bg-surface text-ink focus:border-brand focus:ring-2 focus:ring-brand-wash focus:outline-none p-2.5">
-                                <option value="1">Lantai 1</option>
-                                <option value="2">Lantai 2</option>
+                                @for($lantai = 1; $lantai <= 10; $lantai++)
+                                    <option value="{{ $lantai }}">Lantai {{ $lantai }}</option>
+                                @endfor
                             </select>
                         <x-field-error name="floor" />
                         </div>

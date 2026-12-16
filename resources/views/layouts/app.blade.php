@@ -286,6 +286,7 @@
         <script>window.__kosOld = {{ Illuminate\Support\Js::from(['old' => old()]) }};</script>
     @endif
 
+    @include('layouts.partials.connection-status')
     @stack('scripts')
 </body>
 </html>

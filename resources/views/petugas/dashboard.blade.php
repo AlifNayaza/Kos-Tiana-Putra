@@ -9,6 +9,9 @@
     sig: @js($signature),
 
     init() {
+        // Setelah koneksi pulih, langsung periksa pesanan yang masuk selama offline.
+        // Pemeriksaan kedua 4 detik kemudian menangkap kasus jaringan belum benar-benar siap saat event online.
+        window.addEventListener('online', () => { this.refreshQueue(); setTimeout(() => this.checkQueue(), 4000); });
         document.addEventListener('visibilitychange', () => {
             if (!document.hidden) {
                 document.title = document.title.replace('(Baru) ', '');
@@ -29,8 +32,12 @@
         this.secondsAgo = 0;
         fetch('{{ route('petugas.antrean.signal') }}', { headers: { 'Accept': 'application/json' } })
             .then(res => res.json())
-            .then(data => { if (data.sig !== this.sig) this.refreshQueue(); })
-            .catch(() => {});
+            .then(data => {
+                // Ambil ulang bila ada perubahan, atau bila pemeriksaan sebelumnya gagal karena jaringan.
+                if (data.sig !== this.sig || this.missedCheck) this.refreshQueue();
+                this.missedCheck = false;
+            })
+            .catch(() => { this.missedCheck = true; });
     },
 
     refreshQueue() {
@@ -57,6 +64,7 @@
         })
         .catch(() => {
             this.isRefreshing = false;
+            this.missedCheck = true;
         });
     },
 

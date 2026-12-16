@@ -217,7 +217,11 @@
                                              image_url: '{{ $item->image_url }}'
                                          })">
                                         <div class="relative aspect-[4/3] bg-canvas border-b border-line">
-                                            <img src="{{ $item->image_url }}" alt="" loading="lazy" class="w-full h-full object-cover {{ $item->stock <= 0 ? 'grayscale opacity-60' : '' }}">
+                                            @php
+                                                // Dua gambar teratas adalah konten utama layar: dimuat segera, bukan menunggu (lazy).
+                                                $eagerImage = ($eagerImages = ($eagerImages ?? 2) - 1) >= 0;
+                                            @endphp
+                                            <img src="{{ $item->image_url }}" alt="" loading="{{ $eagerImage ? 'eager' : 'lazy' }}" @if($eagerImage) fetchpriority="high" @endif decoding="async" class="w-full h-full object-cover {{ $item->stock <= 0 ? 'grayscale opacity-60' : '' }}">
 
                                             <!-- Sembunyikan angka stok: sisa sedikit jika <= min_stock, habis jika 0 -->
                                             @if($item->stock <= 0)

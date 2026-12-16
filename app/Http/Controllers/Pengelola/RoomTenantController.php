@@ -75,7 +75,7 @@ class RoomTenantController extends Controller
         Room::create($validated);
 
         return redirect()->route('pengelola.kamar.index')
-            ->with('success', "Kamar {$validated['room_number']} berhasil ditambahkan ke daftar.");
+            ->with('success', Room::label($validated['room_number']) . " berhasil ditambahkan ke daftar.");
     }
 
     /**
@@ -100,7 +100,7 @@ class RoomTenantController extends Controller
         $room->update($validated);
 
         return redirect()->route('pengelola.kamar.index')
-            ->with('success', "Informasi kamar {$room->room_number} berhasil diperbarui.");
+            ->with('success', "Informasi " . Room::label($room->room_number) . " berhasil diperbarui.");
     }
 
     /**
@@ -110,13 +110,13 @@ class RoomTenantController extends Controller
     {
         if ($room->status === 'terisi' || $room->activeTenantProfile) {
             return redirect()->back()
-                ->with('error', "Kamar {$room->room_number} tidak dapat dihapus karena masih berstatus terisi penghuni.");
+                ->with('error', Room::label($room->room_number) . " tidak dapat dihapus karena masih berstatus terisi penghuni.");
         }
 
         // Kamar yang pernah dihuni / punya tagihan tidak dihapus agar riwayat keuangan tetap utuh.
         if ($room->tenantProfiles()->exists() || $room->rentBills()->exists()) {
             return redirect()->back()
-                ->with('error', "Kamar {$room->room_number} sudah memiliki riwayat penghuni/tagihan sehingga tidak dapat dihapus. Ubah statusnya menjadi Perbaikan bila tidak dipakai.");
+                ->with('error', Room::label($room->room_number) . " sudah memiliki riwayat penghuni/tagihan sehingga tidak dapat dihapus. Ubah statusnya menjadi Perbaikan bila tidak dipakai.");
         }
 
         $roomNumber = $room->room_number;
@@ -124,7 +124,7 @@ class RoomTenantController extends Controller
         ImageUpload::delete($room->image);
 
         return redirect()->route('pengelola.kamar.index')
-            ->with('success', "Kamar {$roomNumber} telah berhasil dihapus dari sistem.");
+            ->with('success', Room::label($roomNumber) . " telah berhasil dihapus dari sistem.");
     }
 
     // =========================================================================
@@ -193,7 +193,7 @@ class RoomTenantController extends Controller
 
             if ($room->status !== 'tersedia' || $room->activeTenantProfile()->exists()) {
                 throw ValidationException::withMessages([
-                    'room_id' => "Kamar {$room->room_number} tidak tersedia (status: {$room->status}). Pilih kamar lain.",
+                    'room_id' => Room::label($room->room_number) . " tidak tersedia (status: {$room->status}). Pilih kamar lain.",
                 ]);
             }
 

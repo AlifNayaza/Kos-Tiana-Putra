@@ -23,6 +23,12 @@
     sig: @js($signature),
 
     init() {
+        // Setelah koneksi pulih, langsung periksa perubahan status selama offline.
+        window.addEventListener('online', () => {
+            if (this.currentTab !== 'aktif') return;
+            this.refreshActive();
+            setTimeout(() => this.checkActive(), 4000);
+        });
         setInterval(() => {
             if (!document.hidden && this.currentTab === 'aktif') this.checkActive();
         }, 20000);
@@ -32,8 +38,12 @@
     checkActive() {
         fetch('{{ route('penghuni.pesanan.signal') }}', { headers: { 'Accept': 'application/json' } })
             .then(res => res.json())
-            .then(data => { if (data.sig !== this.sig) this.refreshActive(); })
-            .catch(() => {});
+            .then(data => {
+                // Ambil ulang bila ada perubahan, atau bila pemeriksaan sebelumnya gagal karena jaringan.
+                if (data.sig !== this.sig || this.missedCheck) this.refreshActive();
+                this.missedCheck = false;
+            })
+            .catch(() => { this.missedCheck = true; });
     },
 
     refreshActive() {
@@ -62,7 +72,7 @@
                     setTimeout(() => window.location.reload(), 2500);
                 }
             })
-            .catch(() => {});
+            .catch(() => { this.missedCheck = true; });
     }
 }">
 

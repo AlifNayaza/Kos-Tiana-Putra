@@ -49,6 +49,16 @@ class Room extends Model
         return $this->hasMany(RentBill::class);
     }
 
+    /**
+     * Nama kamar untuk pesan: "Kamar A-04". Nomor yang sudah diawali "Kamar" tidak diberi awalan lagi.
+     */
+    public static function label(?string $number): string
+    {
+        $number = trim((string) $number);
+
+        return preg_match('/^kamar\s/i', $number) ? $number : 'Kamar ' . $number;
+    }
+
     public function isAvailable(): bool
     {
         return $this->status === 'tersedia';
