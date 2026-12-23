@@ -25,7 +25,7 @@
     <!-- ============================================================== -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pb-0.5">
         <div>
-            <h1 class="text-3xl text-brand-deep leading-tight">Riwayat</h1>
+            <h1 class="text-ink">Riwayat</h1>
             <p class="text-xs text-ink-soft mt-0.5">
                 @if($todayCompletedCount > 0)
                     Tunai hari ini <strong class="font-bold text-ink"><x-price :amount="$todayCash" /></strong> &middot; <span class="text-ink-soft">QRIS <x-price :amount="$todayNonCash" /></span>
@@ -137,7 +137,7 @@
                 <!-- Header Grup Tanggal: Judul & Subtotal Tunai (+ QRIS jika ada) -->
                 <div class="flex items-center justify-between gap-2 px-1">
                     <div class="flex items-center gap-1.5 min-w-0">
-                        <h2 class="text-xs font-bold text-ink-soft tracking-wider uppercase truncate">{{ $dateLabel }}</h2>
+                        <h2 class="text-xs font-bold text-ink-soft truncate">{{ $dateLabel }}</h2>
                         <span class="text-2xs font-semibold text-ink-faint tabular-nums shrink-0">({{ $ordersInGroup->count() }})</span>
                     </div>
 
@@ -193,11 +193,9 @@
                                         <span class="font-mono text-ink-soft tabular-nums shrink-0 font-medium">
                                             {{ ($order->completed_at ?? $order->updated_at)->format('H:i') }}
                                         </span>
-                                        <span class="shrink-0 rounded border-[1.5px] border-ink/70 px-1.5 font-mono text-[12px] font-bold leading-[18px] text-ink">
-                                            <span class="sr-only">Kamar </span>{{ trim(str_replace('Kamar', '', $order->room_number)) }}
-                                        </span>
+                                        <x-key-tag :room="$order->room_number" class="text-sm" />
                                         <span class="text-ink-soft hidden sm:inline truncate">
-                                            &bull; {{ $order->user->name ?? 'Penghuni' }}
+                                            {{ $order->user->name ?? 'Penghuni' }}
                                         </span>
                                     </div>
 
@@ -226,7 +224,7 @@
 
                                         <!-- Penanda metode bayar netral HANYA untuk non-tunai (misal QRIS) -->
                                         @if(!$isCashOrder)
-                                            <span class="px-1.5 py-0.2 rounded bg-canvas border border-line text-2xs font-bold text-ink-soft uppercase tracking-wider shrink-0">
+                                            <span class="px-1.5 py-0.2 rounded bg-canvas border border-line text-2xs font-bold text-ink-soft shrink-0">
                                                 {{ $methodLabel }}
                                             </span>
                                         @endif
@@ -285,7 +283,7 @@
 
                                 <!-- Catatan Pesanan Sekali Saja (Latar Canvas, Garis Kiri 2px Token Line) -->
                                 @if($order->notes)
-                                    <div class="border-l-2 border-line pl-3 py-1.5 text-xs text-ink-soft flex items-start gap-2 bg-canvas rounded-r-lg">
+                                    <div class="pl-3 py-1.5 text-xs text-ink-soft flex items-start gap-2 bg-canvas rounded-r-lg">
                                         <svg class="w-3.5 h-3.5 text-ink-faint shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
                                         </svg>
@@ -310,7 +308,7 @@
                                         <span class="text-ink-soft font-medium">Total</span>
                                         <x-price :amount="$order->total_amount" class="text-sm font-bold text-ink" />
                                         <span class="text-ink-faint">&middot;</span>
-                                        <span class="font-semibold {{ $isCashOrder ? 'text-ink-soft' : 'text-ink uppercase tracking-wide' }}">
+                                        <span class="font-semibold {{ $isCashOrder ? 'text-ink-soft' : 'text-ink' }}">
                                             {{ $methodLabel }}
                                         </span>
                                     </div>

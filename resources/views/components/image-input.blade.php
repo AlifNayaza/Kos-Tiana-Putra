@@ -23,10 +23,10 @@
                        if (file) {{ $form }}.remove_image = false;
                    "
                    class="block w-full text-xs text-ink-soft file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-wash file:text-brand hover:file:bg-line file:cursor-pointer">
-            <p class="text-2xs text-ink-faint">JPG, PNG, atau WEBP, maksimal 2 MB. Tanpa foto, gambar default yang dipakai.</p>
+            <p class="text-2xs text-ink-faint">JPG, PNG, atau WEBP, maksimal 2 MB. Tanpa unggahan, foto bawaan yang dipakai.</p>
             <label x-show="{{ $form }}.has_image && !{{ $form }}.preview" class="inline-flex items-center gap-1.5 text-2xs font-semibold text-alert cursor-pointer select-none">
                 <input type="checkbox" name="remove_image" value="1" x-model="{{ $form }}.remove_image" class="rounded border-line text-alert focus:ring-alert-wash">
-                Hapus foto, pakai gambar default
+                Hapus foto, pakai foto bawaan
             </label>
         </div>
     </div>

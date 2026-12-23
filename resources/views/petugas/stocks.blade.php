@@ -128,7 +128,7 @@
     <!-- 1. Judul & status singkat -->
     <div class="space-y-1">
         <div class="flex items-center justify-between gap-2">
-            <h1 class="text-3xl text-brand-deep leading-tight">Stok Barang</h1>
+            <h1 class="text-ink">Stok Barang</h1>
             <button type="button" x-show="!guideOpen" x-cloak @click="toggleGuide(true)"
                     class="min-h-[44px] px-3 text-xs font-semibold text-brand hover:underline">
                 Cara pakai?
@@ -184,14 +184,14 @@
             @foreach(['semua' => 'Semua', 'galon' => 'Galon', 'makanan' => 'Makanan', 'minuman' => 'Minuman'] as $key => $label)
                 <button type="button" @click="catFilter = '{{ $key }}'"
                         :class="catFilter === '{{ $key }}' ? 'bg-brand text-surface font-bold border-brand' : 'bg-surface text-ink-soft hover:bg-canvas font-medium border-line'"
-                        class="min-h-[44px] px-3.5 py-1.5 rounded-full border transition-colors whitespace-nowrap">
+                        class="min-h-[44px] px-3.5 py-1.5 rounded border transition-colors whitespace-nowrap">
                     {{ $label }}
                 </button>
             @endforeach
             @if($totalNeedRestock > 0)
                 <button type="button" @click="catFilter = 'menipis'"
                         :class="catFilter === 'menipis' ? 'bg-wait text-surface font-semibold border-wait' : 'bg-wait-wash border-wait/30 text-wait font-medium'"
-                        class="min-h-[44px] px-3.5 py-1.5 rounded-full border transition-colors whitespace-nowrap">
+                        class="min-h-[44px] px-3.5 py-1.5 rounded border transition-colors whitespace-nowrap">
                     Perlu dibeli ({{ $totalNeedRestock }})
                 </button>
             @endif
@@ -209,7 +209,7 @@
     <!-- 4. Perlu dibeli -->
     @if($needRestockItems->isNotEmpty())
         <section class="space-y-2" x-show="hasVisibleNeedRestock">
-            <h2 class="text-xs font-bold text-alert uppercase tracking-wider flex items-center gap-1.5 px-0.5">
+            <h2 class="text-xs font-bold text-alert flex items-center gap-1.5 px-0.5">
                 <span class="w-2 h-2 rounded-full bg-alert"></span>
                 Perlu dibeli ({{ $totalNeedRestock }})
             </h2>
@@ -224,7 +224,7 @@
     <!-- 5. Stok aman -->
     @if($safeItems->isNotEmpty())
         <section class="space-y-2" x-show="hasVisibleSafeItems">
-            <h2 class="text-xs font-bold text-ink-soft uppercase tracking-wider flex items-center gap-1.5 px-0.5">
+            <h2 class="text-xs font-bold text-ink-soft flex items-center gap-1.5 px-0.5">
                 <span class="w-2 h-2 rounded-full bg-done"></span>
                 Stok aman ({{ $safeItems->count() }})
             </h2>
@@ -284,7 +284,7 @@
     <!-- 7. Lembar catat perubahan stok -->
     <div x-show="modalOpen" x-cloak class="fixed inset-0 z-50 overflow-y-auto" role="dialog" aria-modal="true"
          @keydown.escape.window="modalOpen = false">
-        <div class="fixed inset-0 bg-ink/50 backdrop-blur-xs" @click="modalOpen = false"></div>
+        <div class="fixed inset-0 bg-ink/50" @click="modalOpen = false"></div>
 
         <div class="min-h-full flex items-end sm:items-center justify-center sm:p-4">
             <div x-show="modalOpen" x-transition
@@ -377,7 +377,7 @@
                             <div class="text-2xs text-ink-soft">Sekarang</div>
                             <div class="text-lg font-bold font-mono tabular-nums text-ink-soft" x-text="selectedItem ? selectedItem.stock : 0"></div>
                         </div>
-                        <div class="text-xs font-bold tabular-nums px-2 py-1 rounded-full"
+                        <div class="text-xs font-bold tabular-nums px-2 py-1 rounded"
                              :class="diff > 0 ? 'bg-done-wash text-done' : (diff < 0 ? 'bg-alert-wash text-alert' : 'bg-surface text-ink-faint')"
                              x-text="diffText"></div>
                         <div>

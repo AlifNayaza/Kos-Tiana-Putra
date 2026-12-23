@@ -113,7 +113,7 @@
     <div class="space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-                <h1 class="text-3xl text-brand-deep">Pesan Menu</h1>
+                <h1 class="text-ink">Pesan Menu</h1>
                 <p class="text-sm text-ink-soft mt-0.5">Makanan, minuman, dan galon diantar langsung ke {{ $roomNumber }}</p>
             </div>
 
@@ -143,26 +143,26 @@
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
             <button type="button" 
                     @click="activeCategory = 'semua'"
-                    :class="activeCategory === 'semua' ? 'bg-brand text-surface font-bold border border-brand shadow-xs' : 'bg-surface border border-line text-ink-soft hover:bg-canvas font-medium'"
-                    class="min-h-[44px] px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap">
+                    :class="activeCategory === 'semua' ? 'bg-ink text-white font-bold border border-ink' : 'bg-surface border border-line text-ink hover:border-ink font-medium'"
+                    class="min-h-[44px] px-4 py-1.5 rounded text-sm whitespace-nowrap">
                 Semua ({{ $counts['semua'] ?? $items->count() }})
             </button>
             <button type="button" 
                     @click="activeCategory = 'makanan'"
-                    :class="activeCategory === 'makanan' ? 'bg-brand text-surface font-bold border border-brand shadow-xs' : 'bg-surface border border-line text-ink-soft hover:bg-canvas font-medium'"
-                    class="min-h-[44px] px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap">
+                    :class="activeCategory === 'makanan' ? 'bg-ink text-white font-bold border border-ink' : 'bg-surface border border-line text-ink hover:border-ink font-medium'"
+                    class="min-h-[44px] px-4 py-1.5 rounded text-sm whitespace-nowrap">
                 Makanan ({{ $counts['makanan'] ?? 0 }})
             </button>
             <button type="button" 
                     @click="activeCategory = 'minuman'"
-                    :class="activeCategory === 'minuman' ? 'bg-brand text-surface font-bold border border-brand shadow-xs' : 'bg-surface border border-line text-ink-soft hover:bg-canvas font-medium'"
-                    class="min-h-[44px] px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap">
+                    :class="activeCategory === 'minuman' ? 'bg-ink text-white font-bold border border-ink' : 'bg-surface border border-line text-ink hover:border-ink font-medium'"
+                    class="min-h-[44px] px-4 py-1.5 rounded text-sm whitespace-nowrap">
                 Minuman ({{ $counts['minuman'] ?? 0 }})
             </button>
             <button type="button" 
                     @click="activeCategory = 'galon'"
-                    :class="activeCategory === 'galon' ? 'bg-brand text-surface font-bold border border-brand shadow-xs' : 'bg-surface border border-line text-ink-soft hover:bg-canvas font-medium'"
-                    class="min-h-[44px] px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap">
+                    :class="activeCategory === 'galon' ? 'bg-ink text-white font-bold border border-ink' : 'bg-surface border border-line text-ink hover:border-ink font-medium'"
+                    class="min-h-[44px] px-4 py-1.5 rounded text-sm whitespace-nowrap">
                 Galon ({{ $counts['galon'] ?? 0 }})
             </button>
         </div>
@@ -172,7 +172,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         <!-- Kolom Daftar Menu (lg:col-span-8) -->
-        <div class="lg:col-span-8 space-y-6">
+        <div class="lg:col-span-8 space-y-10">
             @php
                 $categoriesOrder = [
                     'makanan' => 'Makanan',
@@ -187,10 +187,10 @@
                 @endphp
 
                 @if($catItems->isNotEmpty())
-                    <div x-show="activeCategory === 'semua' || activeCategory === '{{ $catKey }}'" class="space-y-2.5">
+                    <div x-show="activeCategory === 'semua' || activeCategory === '{{ $catKey }}'" class="space-y-4">
                         <!-- Sticky Category Header -->
-                        <div class="sticky top-14 sm:top-16 z-20 bg-canvas/95 backdrop-blur-xs py-2 px-1 border-b border-line flex items-center justify-between">
-                            <h2 class="section-title text-lg text-ink">
+                        <div class="sticky top-[76px] z-20 bg-canvas pt-3 pb-2 border-b-2 border-ink flex items-center justify-between">
+                            <h2 class="section-title text-2xl text-ink">
                                 {{ $catLabel }}
                             </h2>
                             <span class="text-xs text-ink-soft font-semibold">
@@ -198,120 +198,55 @@
                             </span>
                         </div>
 
-                        <!-- Kartu Menu (Mobile 2 Kolom, Tablet/Desktop 3 Kolom) -->
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                        <!-- Foto menu; tombol tambah menempel di sudut foto agar terjangkau jempol -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-3 sm:gap-x-5 gap-y-6">
                             @foreach($catItems as $item)
-                                <div x-show="matchesFilter('{{ $item->category }}', '{{ addslashes($item->name) }}')"
-                                     class="bg-surface rounded-2xl border border-line overflow-hidden flex flex-col shadow-sm hover:shadow-md hover:border-brand/40 transition-all">
-                                    <div class="flex-1 flex flex-col cursor-pointer group active:opacity-75 transition-opacity"
-                                         @click="openDetail({
-                                             id: {{ $item->id }},
-                                             name: '{{ addslashes($item->name) }}',
-                                             price: {{ $item->price }},
-                                             formatted_price: '{{ $item->formatted_price }}',
-                                             stock: {{ $item->stock }},
-                                             minimum_stock: {{ $item->minimum_stock }},
-                                             unit: '{{ addslashes($item->unit) }}',
-                                             category: '{{ addslashes($item->category) }}',
-                                             description: '{{ addslashes($item->description ?? '') }}',
-                                             image_url: '{{ $item->image_url }}'
-                                         })">
-                                        <div class="relative aspect-[4/3] bg-canvas border-b border-line">
-                                            @php
-                                                // Dua gambar teratas adalah konten utama layar: dimuat segera, bukan menunggu (lazy).
-                                                $eagerImage = ($eagerImages = ($eagerImages ?? 2) - 1) >= 0;
-                                            @endphp
-                                            <img src="{{ $item->image_url }}" alt="" loading="{{ $eagerImage ? 'eager' : 'lazy' }}" @if($eagerImage) fetchpriority="high" @endif decoding="async" class="w-full h-full object-cover {{ $item->stock <= 0 ? 'grayscale opacity-60' : '' }}">
+                                @php
+                                    // Dua gambar teratas adalah konten utama layar: dimuat segera, bukan menunggu (lazy).
+                                    $eagerImage = ($eagerImages = ($eagerImages ?? 2) - 1) >= 0;
+                                    $soldOut = $item->stock <= 0;
+                                    $payload = [
+                                        'id' => $item->id, 'name' => $item->name, 'price' => $item->price, 'formatted_price' => $item->formatted_price,
+                                        'stock' => $item->stock, 'minimum_stock' => $item->minimum_stock, 'unit' => $item->unit,
+                                        'category' => $item->category, 'description' => $item->description ?? '', 'image_url' => $item->image_url,
+                                    ];
+                                @endphp
+                                <article x-data="{ item: @js($payload) }" x-show="matchesFilter(item.category, item.name)" class="flex flex-col">
+                                    <div class="relative">
+                                        <button type="button" @click="openDetail(item)" class="block w-full rounded-lg overflow-hidden bg-line" aria-label="Lihat rincian {{ $item->name }}">
+                                            <img src="{{ $item->image_url }}" alt="" width="400" height="400" loading="{{ $eagerImage ? 'eager' : 'lazy' }}" @if($eagerImage) fetchpriority="high" @endif decoding="async"
+                                                 class="w-full aspect-square object-cover {{ $soldOut ? 'grayscale opacity-60' : '' }}">
+                                        </button>
 
-                                            <!-- Sembunyikan angka stok: sisa sedikit jika <= min_stock, habis jika 0 -->
-                                            @if($item->stock <= 0)
-                                                <span class="absolute top-2 left-2 text-2xs font-bold text-surface bg-alert px-2 py-0.5 rounded-full">
-                                                    Habis
-                                                </span>
-                                            @elseif($item->stock <= $item->minimum_stock)
-                                                <span class="absolute top-2 left-2 text-2xs font-bold text-wait bg-wait-wash px-2 py-0.5 rounded-full border border-wait/20">
-                                                    Sisa sedikit
-                                                </span>
-                                            @endif
-                                        </div>
-
-                                        <div class="flex-1 flex flex-col p-2.5 sm:p-3">
-                                            <h3 class="text-sm font-bold text-ink group-hover:text-brand transition-colors leading-snug line-clamp-2">
-                                                {{ $item->name }}
-                                            </h3>
-
-                                            @if($item->description)
-                                                <p class="text-2xs text-ink-soft leading-normal mt-0.5 line-clamp-2" title="{{ $item->description }}">
-                                                    {{ $item->description }}
-                                                </p>
-                                            @endif
-
-                                            <span class="mt-auto pt-1.5 text-sm font-extrabold text-brand whitespace-nowrap tabular-nums">
-                                                {{ $item->formatted_price }}
-                                            </span>
-                                        </div>
-                                    </div>
-
-                                    <!-- Tombol Tambah / Qty-Stepper -->
-                                    <div class="px-2.5 pb-2.5 sm:px-3 sm:pb-3" @click.stop>
-                                        @if($item->stock <= 0)
-                                            <button type="button" 
-                                                    disabled 
-                                                    class="w-full min-h-[44px] px-3.5 py-1.5 bg-canvas text-ink-faint rounded-xl text-xs font-medium cursor-not-allowed">
-                                                Habis
-                                            </button>
-                                        @else
-                                            <!-- Jika belum ditambah ke keranjang -->
-                                            <template x-if="getItemQty({{ $item->id }}) === 0">
-                                                <button type="button" 
-                                                        @click="addToCart({
-                                                            id: {{ $item->id }},
-                                                            name: '{{ addslashes($item->name) }}',
-                                                            price: {{ $item->price }},
-                                                            stock: {{ $item->stock }},
-                                                            category: '{{ $item->category }}'
-                                                        })"
-                                                        class="w-full min-h-[44px] px-3.5 py-1.5 bg-brand hover:bg-brand-deep text-surface rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1">
-                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                                                    </svg>
-                                                    <span>Tambah</span>
-                                                </button>
-                                            </template>
-
-                                            <!-- Jika sudah ada di keranjang: Qty-Stepper -->
-                                            <template x-if="getItemQty({{ $item->id }}) > 0">
-                                                <div class="w-full flex items-center justify-between border border-line rounded-xl bg-canvas overflow-hidden">
-                                                    <button type="button" 
-                                                            @click="decreaseQty({{ $item->id }})"
-                                                            class="min-w-[44px] min-h-[44px] flex items-center justify-center text-ink-soft hover:text-ink transition-colors"
-                                                            aria-label="Kurangi">
-                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/>
-                                                        </svg>
-                                                    </button>
-                                                    <span class="w-7 text-center font-bold text-xs text-ink tabular-nums select-none" 
-                                                          x-text="getItemQty({{ $item->id }})"></span>
-                                                    <button type="button" 
-                                                            @click="addToCart({
-                                                                id: {{ $item->id }},
-                                                                name: '{{ addslashes($item->name) }}',
-                                                                price: {{ $item->price }},
-                                                                stock: {{ $item->stock }},
-                                                                category: '{{ $item->category }}'
-                                                            })"
-                                                            :disabled="getItemQty({{ $item->id }}) >= {{ $item->stock }}"
-                                                            class="min-w-[44px] min-h-[44px] flex items-center justify-center text-ink-soft hover:text-ink disabled:opacity-30 disabled:pointer-events-none transition-colors"
-                                                            aria-label="Tambah">
-                                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                                                        </svg>
-                                                    </button>
-                                                </div>
-                                            </template>
+                                        @if($soldOut)
+                                            <span class="absolute top-0 left-0 rounded-tl-lg rounded-br bg-alert text-white text-xs font-bold px-2.5 py-1">Habis</span>
+                                        @elseif($item->stock <= $item->minimum_stock)
+                                            <span class="absolute top-0 left-0 rounded-tl-lg rounded-br bg-ochre text-ink text-xs font-bold px-2.5 py-1">Sisa sedikit</span>
                                         @endif
+
+                                        @unless($soldOut)
+                                            <button type="button" x-show="getItemQty(item.id) === 0" @click="addToCart(item)"
+                                                    class="absolute bottom-2 right-2 w-12 h-12 rounded bg-ochre text-ink flex items-center justify-center hover:bg-white" aria-label="Tambah {{ $item->name }}">
+                                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="square" d="M12 5v14m7-7H5"/></svg>
+                                            </button>
+                                            <div x-show="getItemQty(item.id) > 0" x-cloak class="absolute bottom-2 right-2 flex items-center rounded bg-ochre text-ink">
+                                                <button type="button" @click="decreaseQty(item.id)" class="w-11 h-12 flex items-center justify-center" aria-label="Kurangi {{ $item->name }}">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="square" d="M19 12H5"/></svg>
+                                                </button>
+                                                <span class="w-6 text-center text-base font-bold tabular-nums" x-text="getItemQty(item.id)"></span>
+                                                <button type="button" @click="addToCart(item)" :disabled="getItemQty(item.id) >= item.stock" class="w-11 h-12 flex items-center justify-center disabled:opacity-30" aria-label="Tambah {{ $item->name }}">
+                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" aria-hidden="true"><path stroke-linecap="square" d="M12 5v14m7-7H5"/></svg>
+                                                </button>
+                                            </div>
+                                        @endunless
                                     </div>
-                                </div>
+
+                                    <h3 class="mt-2.5 text-base font-bold text-ink leading-snug">{{ $item->name }}</h3>
+                                    <p class="text-base font-semibold text-brand tabular-nums">{{ $item->formatted_price }}</p>
+                                    @if($item->description)
+                                        <p class="mt-0.5 text-xs text-ink-soft line-clamp-2">{{ $item->description }}</p>
+                                    @endif
+                                </article>
                             @endforeach
                         </div>
                     </div>
@@ -383,7 +318,7 @@
          x-transition:leave="transition ease-in duration-150 transform"
          x-transition:leave-start="translate-y-0"
          x-transition:leave-end="translate-y-full"
-         class="fixed bottom-16 inset-x-0 z-30 p-3 bg-surface/95 backdrop-blur-md border-t border-line shadow-lg lg:hidden">
+         class="fixed bottom-16 inset-x-0 z-30 p-3 bg-surface border-t border-line shadow-lg lg:hidden">
         <div class="max-w-lg mx-auto flex items-center justify-between gap-3">
             <div>
                 <span class="text-xs font-bold text-ink block" x-text="cartCount + ' item dipilih'"></span>
@@ -481,7 +416,7 @@
 
                 <div>
                     <div class="flex items-center gap-2 mb-1.5">
-                        <span class="text-2xs font-bold text-brand bg-brand-wash px-2.5 py-0.5 rounded-full border border-line uppercase tracking-wider" 
+                        <span class="text-2xs font-bold text-brand bg-brand-wash px-2.5 py-0.5 rounded border border-line" 
                               x-text="detailItem.category"></span>
                         
                         <span x-show="detailItem.stock <= 0" 

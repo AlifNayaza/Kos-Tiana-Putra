@@ -87,7 +87,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs table-stack">
                 <thead>
-                    <tr class="bg-canvas border-b border-line text-ink-soft uppercase tracking-wider font-semibold">
+                    <tr class="bg-canvas border-b border-line text-ink-soft font-semibold">
                         <th class="py-3.5 px-4 sm:px-6">Nama & Kontak</th>
                         <th class="py-3.5 px-4">Kamar</th>
                         <th class="py-3.5 px-4">Identitas & Instansi</th>
@@ -102,9 +102,6 @@
                             <!-- Nama & Kontak -->
                             <td class="py-4 px-4 sm:px-6" data-primary>
                                 <div class="flex items-center space-x-3">
-                                    <div class="w-9 h-9 rounded-full bg-brand-wash text-brand font-bold flex items-center justify-center text-xs flex-shrink-0">
-                                        {{ substr($tenant->user->name ?? 'P', 0, 2) }}
-                                    </div>
                                     <div>
                                         <p class="font-bold text-ink leading-tight">{{ $tenant->user->name ?? 'Tanpa Nama' }}</p>
                                         <p class="text-ink-soft text-2xs mt-0.5">{{ $tenant->user->phone ?? '-' }}</p>
@@ -116,9 +113,7 @@
                             <!-- Kamar -->
                             <td class="py-4 px-4 whitespace-nowrap" data-label="Kamar"><div class="cell-value">
                                 @if($tenant->room)
-                                    <div class="inline-flex items-center px-2.5 py-1 rounded-lg bg-brand-wash border border-brand/20 text-brand font-bold text-xs">
-                                        {{ $tenant->room->room_number }}
-                                    </div>
+                                    <x-key-tag :room="$tenant->room->room_number" class="text-base" />
                                     <p class="text-2xs text-ink-soft mt-1 tabular-nums">{{ $tenant->room->formatted_price }}/bln</p>
                                 @else
                                     <span class="text-ink-faint italic">Tidak ada kamar</span>
@@ -149,14 +144,14 @@
                             <!-- Periode Huni -->
                             <td class="py-4 px-4 whitespace-nowrap" data-label="Periode huni"><div class="cell-value">
                                 <div class="text-ink">
-                                    <span class="font-medium">Masuk:</span> {{ \Carbon\Carbon::parse($tenant->start_date)->format('d M Y') }}
+                                    <span class="font-medium">Masuk:</span> {{ \Carbon\Carbon::parse($tenant->start_date)->translatedFormat('d M Y') }}
                                 </div>
                                 @if(!$tenant->is_active && $tenant->end_date)
                                     <div class="text-alert text-2xs mt-0.5 font-medium">
-                                        Keluar: {{ \Carbon\Carbon::parse($tenant->end_date)->format('d M Y') }}
+                                        Keluar: {{ \Carbon\Carbon::parse($tenant->end_date)->translatedFormat('d M Y') }}
                                     </div>
                                 @else
-                                    <span class="inline-flex items-center mt-1 text-2xs font-bold text-done bg-done-wash px-2 py-0.5 rounded-full border border-done/20">
+                                    <span class="inline-flex items-center mt-1 text-2xs font-bold text-done bg-done-wash px-2 py-0.5 rounded border border-done/20">
                                         Aktif Menghuni
                                     </span>
                                 @endif
@@ -209,7 +204,7 @@
          class="fixed inset-0 z-50 overflow-y-auto" 
          role="dialog" 
          aria-modal="true">
-        <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" @click="createModalOpen = false"></div>
+        <div class="fixed inset-0 bg-ink/50 transition-opacity" @click="createModalOpen = false"></div>
 
         <div class="min-h-full flex items-center justify-center p-4">
             <div x-show="createModalOpen" 
@@ -299,7 +294,7 @@
                     </div>
 
                     <div class="p-3 bg-canvas rounded-xl border border-line space-y-3">
-                        <p class="text-2xs font-bold text-ink uppercase tracking-wider">Kontak Darurat (Keluarga/Wali)</p>
+                        <p class="text-2xs font-bold text-ink">Kontak Darurat (Keluarga/Wali)</p>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-2xs font-medium text-ink-soft mb-1">Nama Kontak Darurat</label>
@@ -342,7 +337,7 @@
          class="fixed inset-0 z-50 overflow-y-auto" 
          role="dialog" 
          aria-modal="true">
-        <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" @click="editModalOpen = false"></div>
+        <div class="fixed inset-0 bg-ink/50 transition-opacity" @click="editModalOpen = false"></div>
 
         <div class="min-h-full flex items-center justify-center p-4">
             <div x-show="editModalOpen" 
@@ -411,7 +406,7 @@
                     </div>
 
                     <div class="p-3 bg-canvas rounded-xl border border-line space-y-3">
-                        <p class="text-2xs font-bold text-ink uppercase tracking-wider">Kontak Darurat</p>
+                        <p class="text-2xs font-bold text-ink">Kontak Darurat</p>
                         <div class="grid grid-cols-2 gap-3">
                             <div>
                                 <label class="block text-2xs font-medium text-ink-soft mb-1">Nama Kontak Darurat</label>

@@ -74,12 +74,11 @@
     <!-- ============================================================== -->
     <!-- 1. KARTU UTAMA: HASIL PREDIKSI MACHINE LEARNING                -->
     <!-- ============================================================== -->
-    <section aria-labelledby="ml-title" class="ml-hero nav-tiles relative overflow-hidden rounded-3xl text-white p-4 sm:p-7">
+    <section aria-labelledby="ml-title" class="ml-hero relative overflow-hidden rounded-3xl text-white p-4 sm:p-7">
         <div class="relative grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] gap-4 sm:gap-6 lg:gap-8">
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="ml-badge inline-flex items-center gap-1.5 rounded-full bg-ochre px-2.5 py-1 text-[11px] font-bold text-ink">
-                        <svg class="ml-spark w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2zm7 11l.9 2.6 2.6.9-2.6.9L19 20l-.9-2.6-2.6-.9 2.6-.9L19 13z"/></svg>
+                    <span class="ml-badge inline-flex items-center gap-1.5 rounded bg-ochre px-2.5 py-1 text-[11px] font-bold text-ink">
                         Prediksi Machine Learning
                     </span>
                     <span class="text-xs text-white/70">
@@ -93,7 +92,7 @@
                     </span>
                 </div>
 
-                <h1 id="ml-title" class="mt-3 font-display text-[1.45rem] sm:text-4xl font-bold leading-tight tracking-tight">
+                <h1 id="ml-title" class="mt-3 text-white">
                     @if($needCount > 0)
                         Minggu ini belanja <span class="text-ochre">{{ $needCount }} barang</span>
                     @else
@@ -140,14 +139,14 @@
                 <svg viewBox="0 0 {{ $W }} {{ $H + 16 }}" class="mt-2 w-full h-auto" role="img"
                      aria-label="Penjualan 30 hari terakhir dan prediksi rata-rata {{ $fc }} barang per hari untuk 7 hari ke depan">
                     <polygon points="{{ $area }}" fill="rgb(255 255 255 / .08)"/>
-                    <polygon class="ml-band" points="{{ $lastX }},{{ $lastY }} {{ $W }},{{ $bandTop }} {{ $W }},{{ $bandBot }}" fill="rgb(201 138 43 / .22)"/>
+                    <polygon class="ml-band" points="{{ $lastX }},{{ $lastY }} {{ $W }},{{ $bandTop }} {{ $W }},{{ $bandBot }}" fill="rgb(255 198 41 / .22)"/>
                     <polyline points="{{ $points }}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
                     <line x1="{{ $lastX }}" y1="0" x2="{{ $lastX }}" y2="{{ $H }}" stroke="rgb(255 255 255 / .3)" stroke-dasharray="2 3"/>
-                    <polyline class="ml-forecast" points="{{ $lastX }},{{ $lastY }} {{ $W }},{{ $fcY }}" fill="none" stroke="#c98a2b" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"/>
-                    <circle class="ml-dot" cx="{{ $W - 3 }}" cy="{{ $fcY }}" r="3.5" fill="#c98a2b"/>
+                    <polyline class="ml-forecast" points="{{ $lastX }},{{ $lastY }} {{ $W }},{{ $fcY }}" fill="none" stroke="#ffc629" stroke-width="2.4" stroke-dasharray="3 4" stroke-linecap="round"/>
+                    <circle class="ml-dot" cx="{{ $W - 3 }}" cy="{{ $fcY }}" r="3.5" fill="#ffc629"/>
                     <text x="0" y="{{ $H + 13 }}" font-size="10" fill="rgb(255 255 255 / .6)">30 hari lalu</text>
                     <text x="{{ $lastX }}" y="{{ $H + 13 }}" font-size="10" fill="rgb(255 255 255 / .85)" text-anchor="middle">kemarin</text>
-                    <text x="{{ $W }}" y="{{ $H + 13 }}" font-size="10" fill="#e0b46a" text-anchor="end">+7 hari</text>
+                    <text x="{{ $W }}" y="{{ $H + 13 }}" font-size="10" fill="#ffd666" text-anchor="end">+7 hari</text>
                 </svg>
                 <dl class="mt-2 sm:mt-3 grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
                     <div class="rounded-xl bg-white/[.06] px-1 py-2">
@@ -248,7 +247,7 @@
                                     <span class="{{ $tr[1] }}">{{ $tr[0] }}</span>
                                 </p>
                             </div>
-                            <span class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold {{ $st['pill'] }}">{{ $st['label'] }}</span>
+                            <span class="shrink-0 rounded px-2 py-0.5 text-[11px] font-bold {{ $st['pill'] }}">{{ $st['label'] }}</span>
                         </div>
 
                         <!-- Stok sekarang vs prediksi kebutuhan -->
@@ -309,7 +308,7 @@
                 @foreach(['semua' => ['Semua', $stats['total']], 'beli' => ['Perlu beli', $needCount], 'galon' => ['Galon', $countGalon]] as $key => [$label, $n])
                     <button type="button" role="tab" @click="filter = '{{ $key }}'" :aria-selected="filter === '{{ $key }}'"
                             :class="filter === '{{ $key }}' ? 'bg-brand text-surface border-brand' : 'bg-surface text-ink-soft border-line hover:bg-canvas'"
-                            class="h-9 px-3 rounded-full border font-semibold inline-flex items-center gap-1.5">
+                            class="h-9 px-3 rounded border font-semibold inline-flex items-center gap-1.5">
                         {{ $label }} <span class="font-mono text-[11px] opacity-80">{{ $n }}</span>
                     </button>
                 @endforeach

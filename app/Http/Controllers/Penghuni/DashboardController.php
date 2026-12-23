@@ -81,7 +81,17 @@ class DashboardController extends Controller
             $lastGalonQty = 1;
         }
 
+        // Beberapa menu kios yang siap dipesan, tampil sebagai foto di beranda
+        $menuItems = CatalogItem::where('category', '!=', 'galon')
+            ->where('is_available', true)
+            ->where('stock', '>', 0)
+            ->orderByRaw("CASE WHEN category = 'makanan' THEN 0 ELSE 1 END")
+            ->orderBy('id')
+            ->limit(6)
+            ->get();
+
         return view('penghuni.dashboard', compact(
+            'menuItems',
             'user',
             'tenantProfile',
             'room',

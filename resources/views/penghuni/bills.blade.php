@@ -2,20 +2,28 @@
 
 @section('content')
 <div x-data="{
-    uploadModalOpen: false,
+    uploadModalOpen: {{ $errors->hasAny(['payment_proof', 'payment_method']) ? 'true' : 'false' }},
+    method: 'Transfer BCA',
+    preview: null,
+    sending: false,
+    pick(event) {
+        const file = event.target.files[0];
+        if (this.preview) URL.revokeObjectURL(this.preview);
+        this.preview = file ? URL.createObjectURL(file) : null;
+    },
     copiedAccount: false,
     copyAccount() {
         navigator.clipboard.writeText('{{ $paymentInfo['account_no'] }}');
         this.copiedAccount = true;
         setTimeout(() => this.copiedAccount = false, 2000);
     }
-}" class="space-y-4">
+}" class="space-y-6">
 
     <!-- Header Halaman -->
     <div class="flex items-center justify-between pb-1">
         <div>
-            <h1 class="text-3xl text-brand-deep">Tagihan Sewa</h1>
-            <p class="text-xs text-ink-soft">Tagihan sewa kamar dan riwayat pembayaran resmi</p>
+            <h1 class="text-ink">Tagihan Sewa</h1>
+            <p class="mt-1 text-sm text-ink-soft">Transfer, unggah bukti, lalu sistem langsung mencocokkannya.</p>
         </div>
     </div>
 
@@ -27,126 +35,87 @@
         <div class="lg:col-span-7 xl:col-span-8 space-y-5">
             
             @if($activeBill)
-                <!-- Kartu Nota Tagihan Berjalan -->
-                <div class="bg-surface rounded-xl border border-line p-4 sm:p-5 text-ink shadow-xs space-y-4">
-                    
-                    <!-- Baris Atas Nota: ID & Status Badge -->
-                    <div class="flex items-start justify-between gap-3 pb-3 border-b border-line">
+                @php
+                    $state = $activeBill->effective_status;
+                    [$capText, $capTone] = match ($state) {
+                        'lunas' => ['Lunas', 'text-done'],
+                        'menunggak' => ['Menunggak', 'text-alert'],
+                        'menunggu_verifikasi' => ['Diperiksa', 'text-wait'],
+                        default => ['Belum dibayar', 'text-wait'],
+                    };
+                @endphp
+                <!-- Kuitansi tagihan berjalan -->
+                <section aria-labelledby="tagihan-title" class="sobek bg-surface border border-line p-5 sm:p-7">
+                    <div class="flex items-start justify-between gap-4">
                         <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span class="font-mono text-xs font-bold text-ink whitespace-nowrap">{{ $activeBill->bill_code }}</span>
-                                <x-status-badge :status="$activeBill->effective_status" :label="$activeBill->status_badge['label']" />
+                            <h2 id="tagihan-title" class="text-2xl sm:text-3xl font-extrabold text-ink leading-tight">Sewa {{ $activeBill->period_label }}</h2>
+                            <p class="mt-1 text-xs text-ink-soft">{{ $activeBill->bill_code }}</p>
+                        </div>
+                        <span class="cap sm:!text-2xl {{ $capTone }}">{{ $capText }}</span>
+                    </div>
+
+                    <dl class="mt-6 space-y-2 text-sm">
+                        @foreach([
+                            ['Kamar', $room ? trim(str_replace('Kamar', '', $room->room_number)) . ', ' . $room->type : '-', ''],
+                            ['Jatuh tempo', $activeBill->due_date?->translatedFormat('d F Y') ?? '-', $activeBill->is_overdue ? 'text-alert' : ''],
+                            ['WiFi, air, dan kebersihan', 'Termasuk', ''],
+                        ] as [$label, $value, $tone])
+                            <div class="flex items-baseline gap-2">
+                                <dt class="flex flex-1 items-baseline gap-2 text-ink-soft">{{ $label }}<span class="ledger-dots" aria-hidden="true"></span></dt>
+                                <dd class="font-semibold text-right {{ $tone ?: 'text-ink' }}">{{ $value }}</dd>
                             </div>
-                            <h2 class="text-sm sm:text-base font-bold text-ink mt-1">
-                                Tagihan Sewa {{ $activeBill->period_label }}
-                            </h2>
-                            <p class="text-xs text-ink-soft mt-0.5">
-                                {{ $room ? $room->room_number . ' (' . $room->type . ')' : 'Kamar Penghuni' }}
+                        @endforeach
+                    </dl>
+
+                    <div class="mt-5 pt-4 border-t-2 border-ink flex items-baseline justify-between gap-3">
+                        <span class="text-sm font-bold text-ink">Total</span>
+                        <span class="font-display text-4xl font-extrabold text-ink tabular-nums whitespace-nowrap leading-none">{{ $activeBill->formatted_amount }}</span>
+                    </div>
+
+                    @if($activeBill->is_paid)
+                        <div class="mt-5 text-sm">
+                            <p class="font-bold text-done">
+                                {{ $activeBill->auto_verified ? 'Bukti cocok, lunas otomatis' : 'Tagihan telah lunas terverifikasi' }}
                             </p>
+                            <p class="text-xs text-ink-soft mt-0.5">
+                                {{ $activeBill->payment_date ? $activeBill->payment_date->translatedFormat('d M Y, H:i') : '-' }} &middot; {{ $activeBill->payment_method ?? 'Transfer' }}
+                            </p>
+                            @if($activeBill->auto_verified)
+                                <x-proof-checks :checks="$activeBill->proof_checks" class="mt-3" />
+                            @endif
                         </div>
-
-                        <div class="text-right shrink-0">
-                            <span class="text-2xs text-ink-faint block font-medium">Jatuh tempo</span>
-                            <span class="text-xs font-semibold whitespace-nowrap {{ $activeBill->is_overdue ? 'text-alert' : 'text-ink' }}">
-                                {{ $activeBill->due_date ? $activeBill->due_date->translatedFormat('d M Y') : '-' }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Rincian Biaya Nota (Garis Putus-Putus Sebelum Total) -->
-                    <div class="bg-canvas rounded-xl p-3.5 border border-line space-y-2 text-xs">
-                        <div class="flex items-center justify-between py-1">
-                            <span class="text-ink-soft">Sewa Kamar & Fasilitas:</span>
-                            <span class="font-semibold text-ink tabular-nums whitespace-nowrap">
-                                {{ $activeBill->formatted_amount }}
-                            </span>
-                        </div>
-                        <div class="flex items-center justify-between py-1">
-                            <span class="text-ink-soft">WiFi & Air Bersih:</span>
-                            <span class="font-semibold text-done">Termasuk</span>
-                        </div>
-                        <div class="flex items-center justify-between py-1">
-                            <span class="text-ink-soft">Kebersihan Lingkungan:</span>
-                            <span class="font-semibold text-done">Termasuk</span>
-                        </div>
-
-                        <!-- Garis Pemisah Putus-Putus Khas Nota -->
-                        <div class="border-t border-dashed border-line my-2 pt-2 flex items-center justify-between">
+                    @elseif($activeBill->is_waiting_verification)
+                        <div class="mt-5 space-y-4">
                             <div>
-                                <span class="text-xs font-bold text-ink block">Total Tagihan</span>
-                                @if($activeBill->is_overdue)
-                                    <span class="text-2xs font-semibold text-alert">
-                                        Menunggak {{ $activeBill->days_overdue > 0 ? $activeBill->days_overdue . ' hari' : '' }}
-                                    </span>
-                                @endif
+                                <p class="text-sm font-bold text-ink">Bukti Anda sedang diperiksa pengelola</p>
+                                <p class="text-xs text-ink-soft mt-0.5">
+                                    @if(collect($activeBill->proof_checks)->contains('ok', false))
+                                        Ada bagian yang tidak cocok. Bila Anda salah pilih foto, unggah ulang bukti yang benar.
+                                    @else
+                                        Anda akan mendapat pemberitahuan setelah pembayaran dikonfirmasi.
+                                    @endif
+                                </p>
                             </div>
-                            <span class="text-base sm:text-lg font-bold text-ink tabular-nums whitespace-nowrap">
-                                {{ $activeBill->formatted_amount }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Status Tindakan Pembayaran -->
-                    <div class="pt-1">
-                        @if($activeBill->is_paid)
-                            <div class="p-3 bg-done-wash rounded-xl border border-line flex items-start gap-2.5 text-ink text-xs">
-                                <svg class="w-4 h-4 text-done flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                <div>
-                                    <p class="font-bold">Tagihan telah lunas terverifikasi</p>
-                                    <p class="text-2xs text-ink-soft mt-0.5">
-                                        Diverifikasi pada {{ $activeBill->payment_date ? $activeBill->payment_date->translatedFormat('d M Y, H:i') : '-' }} &bull; Metode: {{ $activeBill->payment_method ?? 'Transfer' }}
-                                    </p>
-                                </div>
-                            </div>
-                        @elseif($activeBill->is_waiting_verification)
-                            <div class="space-y-3">
-                                <div class="p-3 bg-wait-wash rounded-xl border border-line flex items-start gap-2.5 text-ink text-xs">
-                                    <svg class="w-4 h-4 text-wait flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                    <div>
-                                        <p class="font-bold">Bukti pembayaran sedang dicek pengelola</p>
-                                        <p class="text-2xs text-ink-soft mt-0.5">
-                                            Bukti transfer telah dikirim. Pengelola akan mengonfirmasi status pelunasan dalam 1x24 jam.
-                                        </p>
-                                    </div>
-                                </div>
-                                <button type="button" 
-                                        @click="uploadModalOpen = true"
-                                        class="min-h-[44px] w-full border border-line text-ink-soft hover:bg-canvas rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                                    </svg>
-                                    <span>Unggah Ulang Bukti Pembayaran</span>
-                                </button>
-                            </div>
-                        @else
-                            <!-- Tombol Aksi Utama: Unggah Bukti -->
-                            <button type="button" 
-                                    @click="uploadModalOpen = true"
-                                    class="min-h-[44px] w-full bg-brand hover:bg-brand-deep text-surface rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                                </svg>
-                                <span>Unggah Bukti Pembayaran</span>
+                            <x-proof-checks :checks="$activeBill->proof_checks" />
+                            <button type="button" @click="uploadModalOpen = true" class="min-h-[46px] w-full border border-ink text-ink hover:bg-canvas rounded text-sm font-bold">
+                                Unggah ulang bukti
                             </button>
-                        @endif
-                    </div>
-
-                </div>
+                        </div>
+                    @else
+                        <button type="button" @click="uploadModalOpen = true" class="mt-5 min-h-[50px] w-full bg-brand hover:bg-brand-deep text-white rounded text-base font-bold">
+                            Unggah bukti pembayaran
+                        </button>
+                    @endif
+                </section>
             @endif
 
             <!-- Riwayat Tagihan (Daftar Rapat) -->
-            <div class="bg-surface rounded-xl border border-line p-4 sm:p-5 text-ink shadow-xs space-y-3">
-                <h3 class="text-xs font-bold text-ink-soft uppercase tracking-wider">
-                    Riwayat Tagihan Sewa
-                </h3>
+            <section aria-labelledby="riwayat-title" class="pt-2">
+                <h2 id="riwayat-title" class="section-title text-2xl text-ink">Riwayat sewa</h2>
 
-                <div class="divide-y divide-line text-xs">
+                <div class="mt-3 border-t-2 border-ink divide-y divide-line text-sm">
                     @forelse($billsHistory as $bill)
-                        <div class="py-2.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                        <div class="py-3 flex items-center justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                                     <span class="font-bold text-ink whitespace-nowrap">{{ $bill->period_label }}</span>
@@ -175,7 +144,7 @@
                         </div>
                     @endforelse
                 </div>
-            </div>
+            </section>
 
         </div>
 
@@ -184,68 +153,33 @@
         <!-- ============================================================== -->
         <div class="lg:col-span-5 xl:col-span-4 space-y-4 lg:sticky lg:top-20">
             
-            <!-- Kotak Info Rekening Berborder Biasa (Bukan Kartu Kredit Gradasi) -->
-            <div class="bg-surface rounded-xl border border-line p-4 sm:p-5 text-ink shadow-xs space-y-3">
-                <span class="text-2xs font-bold text-ink-faint uppercase tracking-wider block">
-                    Rekening Pembayaran Resmi
-                </span>
-
-                <div class="bg-canvas rounded-xl p-3.5 border border-line space-y-2">
-                    <span class="text-xs font-semibold text-ink-soft block">
-                        {{ $paymentInfo['bank_name'] }}
-                    </span>
-
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono text-base sm:text-lg font-bold text-ink tracking-wider tabular-nums select-all">
-                            {{ $paymentInfo['account_no'] }}
-                        </span>
-
-                        <button type="button" 
-                                @click="copyAccount()" 
-                                class="min-h-[44px] min-w-[44px] px-3 py-1.5 border border-line bg-surface hover:bg-canvas rounded-xl text-xs font-semibold text-ink-soft transition-colors flex items-center justify-center">
-                            <span x-text="copiedAccount ? 'Tersalin' : 'Salin'"></span>
-                        </button>
-                    </div>
-
-                    <p class="text-xs text-ink-soft">
-                        a.n. <strong class="text-ink font-semibold">{{ $paymentInfo['account_name'] }}</strong>
-                    </p>
+            <!-- Rekening kos: angka besar agar mudah disalin ke aplikasi bank -->
+            <section aria-labelledby="rekening-title" class="bg-brand text-white rounded-lg overflow-hidden tegel-lis">
+                <div class="p-5 sm:p-6">
+                    <h2 id="rekening-title" class="text-sm font-semibold text-white/90 !tracking-normal !font-sans">{{ $paymentInfo['bank_name'] }}</h2>
+                    <p class="mt-1 font-display text-3xl font-extrabold tabular-nums select-all tracking-tight">{{ $paymentInfo['account_no'] }}</p>
+                    <p class="text-sm text-white/90">a.n. {{ $paymentInfo['account_name'] }}</p>
+                    <button type="button" @click="copyAccount()" class="mt-4 min-h-[44px] px-4 rounded bg-ochre text-ink text-sm font-bold hover:bg-white">
+                        <span x-text="copiedAccount ? 'Nomor tersalin' : 'Salin nomor rekening'">Salin nomor rekening</span>
+                    </button>
                 </div>
+            </section>
 
-                <!-- Langkah Bayar Singkat -->
-                <div class="pt-2 border-t border-line text-xs text-ink-soft space-y-2">
-                    <span class="font-semibold text-ink text-2xs uppercase tracking-wider block">
-                        Petunjuk Transfer:
-                    </span>
-                    <ol class="list-decimal list-inside space-y-1 text-2xs leading-relaxed text-ink-soft">
-                        <li>Transfer nominal tagihan ke rekening BCA di atas.</li>
-                        <li>Simpan tangkapan layar atau struk bukti transfer.</li>
-                        <li>Tekan tombol <strong>Unggah Bukti Pembayaran</strong> pada kartu tagihan.</li>
-                    </ol>
-                </div>
-            </div>
+            <section aria-labelledby="cara-title">
+                <h2 id="cara-title" class="text-lg font-extrabold text-ink">Supaya langsung lunas</h2>
+                <ul class="mt-2 text-sm text-ink-soft space-y-2 list-disc pl-5">
+                    <li>Transfer <strong class="text-ink">tepat sesuai total tagihan</strong>.</li>
+                    <li>Unggah tangkapan layar yang utuh: nominal, tanggal, penerima, dan nomor referensi harus terlihat.</li>
+                    <li>Satu bukti hanya berlaku untuk satu tagihan.</li>
+                </ul>
+                <p class="mt-3 text-sm text-ink-soft">Bila ada yang tidak cocok, pengelola memeriksanya secara manual.</p>
+            </section>
 
-            <!-- Kontak Bantuan WhatsApp (Tanpa Tanda Kurung Ganda) -->
-            <div class="bg-surface rounded-xl border border-line p-4 text-xs shadow-xs space-y-2">
-                <span class="text-2xs font-bold text-ink-faint uppercase tracking-wider block">
-                    Bantuan Pembayaran
-                </span>
-                <p class="text-ink-soft leading-relaxed text-2xs">
-                    Jika membutuhkan bantuan atau verifikasi manual, hubungi pengelola via WhatsApp:
-                </p>
-                <div class="flex items-center justify-between pt-1">
-                    <div class="min-w-0 pr-2">
-                        <span class="font-bold text-ink block truncate">{{ $paymentInfo['whatsapp_cs'] }}</span>
-                        <span class="text-2xs text-ink-soft truncate block">{{ $paymentInfo['owner_name'] }}</span>
-                    </div>
-                    <a href="{{ \App\Support\Phone::whatsappUrl($paymentInfo['whatsapp_cs'], 'Halo, saya penghuni ' . ($room ? $room->room_number : '') . ' ingin konfirmasi pembayaran sewa.') }}" 
-                       target="_blank" 
-                       rel="noopener"
-                       class="min-h-[44px] px-3.5 py-1.5 border border-line rounded-xl text-xs font-semibold text-brand hover:bg-canvas transition-colors flex items-center justify-center flex-shrink-0">
-                        Chat WhatsApp
-                    </a>
-                </div>
-            </div>
+            <p class="text-sm text-ink-soft border-t border-line pt-4">
+                Ada kendala?
+                <a href="{{ \App\Support\Phone::whatsappUrl($paymentInfo['whatsapp_cs'], 'Halo, saya penghuni ' . ($room ? $room->room_number : '') . ' ingin konfirmasi pembayaran sewa.') }}"
+                   target="_blank" rel="noopener" class="font-semibold text-brand underline underline-offset-4">Chat WhatsApp {{ $paymentInfo['whatsapp_cs'] }}</a>
+            </p>
 
         </div>
 
@@ -259,6 +193,7 @@
             <form action="{{ route('penghuni.tagihan.upload_proof', $activeBill->id) }}" 
                   method="POST" 
                   enctype="multipart/form-data" 
+                  @submit="sending = true"
                   class="space-y-4">
                 @csrf
 
@@ -271,8 +206,8 @@
 
                 <!-- Metode Pembayaran -->
                 <div>
-                    <label class="block text-xs font-semibold text-ink-soft mb-1">Metode Pembayaran</label>
-                    <select name="payment_method" 
+                    <label for="payment_method" class="block text-xs font-semibold text-ink-soft mb-1">Metode Pembayaran</label>
+                    <select name="payment_method" id="payment_method" x-model="method"
                             class="w-full text-xs px-3.5 py-2.5 border border-line rounded-xl text-ink focus:outline-none focus:ring-2 focus:ring-brand-wash focus:border-brand bg-surface">
                         <option value="Transfer BCA">Transfer Bank BCA (7700-8899-21)</option>
                         <option value="QRIS">QRIS Kos Tiana Putra 1</option>
@@ -283,13 +218,16 @@
 
                 <!-- Upload File Bukti Transfer -->
                 <div>
-                    <label class="block text-xs font-semibold text-ink-soft mb-1">Foto / Bukti Transfer</label>
+                    <label for="payment_proof" class="block text-xs font-semibold text-ink-soft mb-1">Foto / Bukti Transfer</label>
+                    <img x-show="preview" x-cloak :src="preview" alt="Pratinjau bukti" class="mb-2 max-h-56 w-full object-contain rounded bg-canvas border border-line">
                     <input type="file" 
-                           name="payment_proof" 
+                           name="payment_proof" id="payment_proof" @change="pick($event)"
                            accept="image/jpeg,image/png,image/jpg,image/webp" 
                            required 
                             class="block w-full text-xs text-ink-soft file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-canvas file:text-ink-soft hover:file:bg-line cursor-pointer border border-line rounded-xl p-1 bg-surface">
                     <span class="text-2xs text-ink-faint mt-1 block">Format JPG, PNG, atau WEBP (maksimal 4MB).</span>
+                    <x-field-error name="payment_proof" />
+                    <p x-show="method === 'Tunai / Cash'" x-cloak class="mt-2 text-xs text-wait">Pembayaran tunai selalu dikonfirmasi pengelola secara manual.</p>
                 </div>
 
                 <!-- Catatan Opsional -->
@@ -308,9 +246,9 @@
                             class="min-h-[44px] px-4 py-2 border border-line rounded-xl text-xs font-semibold text-ink-soft hover:bg-canvas transition-colors">
                         Batal
                     </button>
-                    <button type="submit" 
-                            class="min-h-[44px] px-5 py-2 bg-brand hover:bg-brand-deep text-surface rounded-xl text-xs font-semibold transition-colors">
-                        Kirim Bukti
+                    <button type="submit" :disabled="sending"
+                            class="min-h-[44px] px-5 py-2 bg-brand hover:bg-brand-deep text-surface rounded-xl text-xs font-semibold">
+                        <span x-text="sending ? (method === 'Tunai / Cash' ? 'Mengirim...' : 'Membaca bukti...') : 'Kirim Bukti'">Kirim Bukti</span>
                     </button>
                 </div>
             </form>

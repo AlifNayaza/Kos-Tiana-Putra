@@ -66,30 +66,30 @@
     <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
         <a href="{{ route('pengelola.katalog.index') }}" 
            class="p-4 rounded-2xl border transition-all {{ !$category || $category === 'semua' ? 'bg-surface border-brand shadow-xs' : 'bg-surface border-line hover:border-brand/40' }}">
-            <p class="text-2xs font-semibold text-ink-soft uppercase tracking-wider">Total Menu</p>
+            <p class="text-2xs font-semibold text-ink-soft">Total Menu</p>
             <div class="mt-1 text-2xl font-extrabold text-ink tabular-nums">{{ $stats['total'] }}</div>
         </a>
 
         <a href="{{ route('pengelola.katalog.index', ['category' => 'galon']) }}" 
            class="p-4 rounded-2xl border transition-all {{ $category === 'galon' ? 'bg-brand-wash border-brand shadow-xs' : 'bg-surface border-line hover:border-brand/40' }}">
-            <p class="text-2xs font-semibold text-brand uppercase tracking-wider">Galon</p>
+            <p class="text-2xs font-semibold text-brand">Galon</p>
             <div class="mt-1 text-2xl font-extrabold text-ink tabular-nums">{{ $stats['galon'] }}</div>
         </a>
 
         <a href="{{ route('pengelola.katalog.index', ['category' => 'makanan']) }}" 
            class="p-4 rounded-2xl border transition-all {{ $category === 'makanan' ? 'bg-ochre-wash border-ochre shadow-xs' : 'bg-surface border-line hover:border-brand/40' }}">
-            <p class="text-2xs font-semibold text-ochre-ink uppercase tracking-wider">Makanan</p>
+            <p class="text-2xs font-semibold text-ochre-ink">Makanan</p>
             <div class="mt-1 text-2xl font-extrabold text-ink tabular-nums">{{ $stats['makanan'] }}</div>
         </a>
 
         <a href="{{ route('pengelola.katalog.index', ['category' => 'minuman']) }}" 
            class="p-4 rounded-2xl border transition-all {{ $category === 'minuman' ? 'bg-brand-wash border-brand shadow-xs' : 'bg-surface border-line hover:border-brand/40' }}">
-            <p class="text-2xs font-semibold text-brand uppercase tracking-wider">Minuman</p>
+            <p class="text-2xs font-semibold text-brand">Minuman</p>
             <div class="mt-1 text-2xl font-extrabold text-ink tabular-nums">{{ $stats['minuman'] }}</div>
         </a>
 
         <div class="p-4 rounded-2xl border bg-surface border-line">
-            <p class="text-2xs font-semibold text-alert uppercase tracking-wider">Stok Menipis</p>
+            <p class="text-2xs font-semibold text-alert">Stok Menipis</p>
             <div class="mt-1 text-2xl font-extrabold text-alert tabular-nums">{{ $stats['menipis'] }}</div>
         </div>
     </div>
@@ -159,7 +159,7 @@
                         <div class="flex items-center space-x-3 min-w-0">
                             <div class="min-w-0">
                                 <h3 class="font-bold text-sm text-ink leading-tight line-clamp-2">{{ $item->name }}</h3>
-                                <span class="text-2xs font-semibold text-ink-soft uppercase tracking-wider block mt-0.5">
+                                <span class="text-2xs font-semibold text-ink-soft block mt-0.5">
                                     {{ ucfirst($item->category) }}
                                 </span>
                             </div>
@@ -233,7 +233,7 @@
          class="fixed inset-0 z-50 overflow-y-auto" 
          role="dialog" 
          aria-modal="true">
-        <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" @click="modalOpen = false"></div>
+        <div class="fixed inset-0 bg-ink/50 transition-opacity" @click="modalOpen = false"></div>
 
         <div class="min-h-full flex items-center justify-center p-4">
             <div x-show="modalOpen" 
@@ -317,7 +317,7 @@
                         <x-field-error name="description" />
                     </div>
 
-                    <x-image-input form="itemForm" label="Foto Menu" placeholder="'{{ asset('images/placeholders') }}/' + itemForm.category + '.svg'" />
+                    <x-image-input form="itemForm" label="Foto Menu" placeholder="'{{ asset('images/foto') }}/' + itemForm.category + '.webp'" />
 
                     <div class="flex items-center space-x-2 pt-2">
                         <input type="checkbox" name="is_available" id="is_available" value="1" x-model="itemForm.is_available" 

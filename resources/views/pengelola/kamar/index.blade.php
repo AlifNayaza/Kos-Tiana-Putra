@@ -66,7 +66,7 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <a href="{{ route('pengelola.kamar.index') }}" 
            class="p-4 rounded-2xl border transition-all {{ !$statusFilter || $statusFilter === 'semua' ? 'bg-surface border-brand shadow-xs' : 'bg-surface border-line hover:border-brand/40' }}">
-            <p class="text-xs font-semibold text-ink-soft uppercase tracking-wider">Total Kamar</p>
+            <p class="text-xs font-semibold text-ink-soft">Total Kamar</p>
             <div class="mt-2 flex items-baseline justify-between">
                 <span class="text-2xl font-extrabold text-ink tabular-nums">{{ $stats['total'] }}</span>
                 <span class="text-xs text-ink-faint">Unit</span>
@@ -75,10 +75,10 @@
 
         <a href="{{ route('pengelola.kamar.index', ['status' => 'terisi']) }}" 
            class="p-4 rounded-2xl border transition-all {{ $statusFilter === 'terisi' ? 'bg-done-wash border-done shadow-xs' : 'bg-surface border-line hover:border-brand/40' }}">
-            <p class="text-xs font-semibold text-done uppercase tracking-wider">Kamar Terisi</p>
+            <p class="text-xs font-semibold text-done">Kamar Terisi</p>
             <div class="mt-2 flex items-baseline justify-between">
                 <span class="text-2xl font-extrabold text-ink tabular-nums">{{ $stats['terisi'] }}</span>
-                <span class="text-xs font-bold text-done bg-surface px-2 py-0.5 rounded-full border border-done/20">
+                <span class="text-xs font-bold text-done bg-surface px-2 py-0.5 rounded border border-done/20">
                     {{ round(($stats['terisi'] / max($stats['total'], 1)) * 100) }}%
                 </span>
             </div>
@@ -86,7 +86,7 @@
 
         <a href="{{ route('pengelola.kamar.index', ['status' => 'tersedia']) }}" 
            class="p-4 rounded-2xl border transition-all {{ $statusFilter === 'tersedia' ? 'bg-brand-wash border-brand shadow-xs' : 'bg-surface border-line hover:border-brand/40' }}">
-            <p class="text-xs font-semibold text-brand uppercase tracking-wider">Kamar Tersedia</p>
+            <p class="text-xs font-semibold text-brand">Kamar Tersedia</p>
             <div class="mt-2 flex items-baseline justify-between">
                 <span class="text-2xl font-extrabold text-ink tabular-nums">{{ $stats['tersedia'] }}</span>
                 <span class="text-xs font-semibold text-brand">Siap Huni</span>
@@ -95,7 +95,7 @@
 
         <a href="{{ route('pengelola.kamar.index', ['status' => 'perbaikan']) }}" 
            class="p-4 rounded-2xl border transition-all {{ $statusFilter === 'perbaikan' ? 'bg-wait-wash border-wait shadow-xs' : 'bg-surface border-line hover:border-brand/40' }}">
-            <p class="text-xs font-semibold text-wait uppercase tracking-wider">Dalam Perbaikan</p>
+            <p class="text-xs font-semibold text-wait">Dalam Perbaikan</p>
             <div class="mt-2 flex items-baseline justify-between">
                 <span class="text-2xl font-extrabold text-ink tabular-nums">{{ $stats['perbaikan'] }}</span>
                 <span class="text-xs font-semibold text-wait">Tidak disewakan</span>
@@ -162,8 +162,9 @@
             <div class="bg-surface rounded-2xl border border-line shadow-xs p-3 sm:p-5 flex flex-col justify-between hover:border-brand/40 transition-colors overflow-hidden">
                 <div>
                     <!-- Foto Kamar -->
-                    <div class="-mx-3 -mt-3 mb-3 sm:-mx-5 sm:-mt-5 sm:mb-4 aspect-[4/3] sm:aspect-[16/9] bg-canvas border-b border-line">
+                    <div class="-mx-3 -mt-3 mb-3 sm:-mx-5 sm:-mt-5 sm:mb-4 relative aspect-[4/3] sm:aspect-[16/9] bg-line">
                         <img src="{{ $room->image_url }}" alt="Foto {{ $room->room_number }}" loading="lazy" class="w-full h-full object-cover">
+                        <x-key-tag :room="$room->room_number" class="absolute left-3 -bottom-2 text-xl sm:text-2xl -rotate-3" aria-hidden="true" />
                     </div>
 
                     <!-- Card Top Header -->
@@ -202,7 +203,7 @@
                                         <p class="text-2xs text-ink-soft">{{ $tenant->user->phone ?? '-' }}</p>
                                     </div>
                                 </div>
-                                <span class="hidden sm:inline text-2xs text-ink-faint font-medium">Huni sejak {{ \Carbon\Carbon::parse($tenant->start_date)->format('d M Y') }}</span>
+                                <span class="hidden sm:inline text-2xs text-ink-faint font-medium">Huni sejak {{ \Carbon\Carbon::parse($tenant->start_date)->translatedFormat('d M Y') }}</span>
                             </div>
                         @elseif($room->status === 'perbaikan')
                             <div class="flex items-center space-x-2 text-wait">
@@ -223,7 +224,7 @@
 
                     <!-- Facilities List -->
                     <div class="mt-2 sm:mt-3">
-                        <p class="text-2xs font-semibold text-ink-faint uppercase tracking-wider mb-1 sm:mb-1.5">Fasilitas</p>
+                        <p class="text-2xs font-semibold text-ink-faint mb-1 sm:mb-1.5">Fasilitas</p>
                         <p class="text-2xs sm:text-xs text-ink-soft leading-relaxed line-clamp-2 sm:line-clamp-none">{{ $room->facilities }}</p>
                     </div>
                 </div>
@@ -265,7 +266,7 @@
          class="fixed inset-0 z-50 overflow-y-auto" 
          role="dialog" 
          aria-modal="true">
-        <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" @click="modalOpen = false"></div>
+        <div class="fixed inset-0 bg-ink/50 transition-opacity" @click="modalOpen = false"></div>
 
         <div class="min-h-full flex items-center justify-center p-4">
             <div x-show="modalOpen" 
@@ -359,7 +360,7 @@
                         <x-field-error name="description" />
                     </div>
 
-                    <x-image-input form="roomForm" label="Foto Kamar" placeholder="'{{ asset('images/placeholders/kamar.svg') }}'" />
+                    <x-image-input form="roomForm" label="Foto Kamar" placeholder="'{{ asset('images/foto/kamar.webp') }}'" />
 
                     <div class="pt-4 border-t border-line flex items-center justify-end space-x-3">
                         <button type="button" @click="modalOpen = false" 

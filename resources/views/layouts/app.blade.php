@@ -31,10 +31,10 @@
         <!-- ============================================================== -->
         <!-- SIDEBAR DESKTOP                                                -->
         <!-- ============================================================== -->
-        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 nav-dark nav-tiles z-20">
+        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 nav-dark z-20">
             <a href="{{ route('pengelola.dashboard') }}" class="block px-5 pt-6 pb-5">
                 <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-surface text-brand-deep flex items-center justify-center font-display font-bold text-sm shadow-sm">KT</div>
+                        <div class="w-10 h-10 rounded bg-ochre text-ink flex items-center justify-center font-display font-extrabold text-lg">KT</div>
                         <div class="min-w-0">
                             <p class="flex items-center gap-1.5 font-semibold text-white text-[15px] leading-tight whitespace-nowrap">
                                 Kos Tiana Putra 1
@@ -47,7 +47,8 @@
             <nav class="flex-1 pl-3 pr-0 pb-4 overflow-y-auto overflow-x-hidden" aria-label="Menu pengelola">
                 @include('layouts.partials.sidebar-links')
             </nav>
-            <div class="p-3 border-t border-white/10">
+            <div class="nav-tegel shrink-0" aria-hidden="true"></div>
+            <div class="p-3">
                     <div class="flex items-center gap-2.5 rounded-xl p-2 hover:bg-white/5 transition-colors">
                         <a href="{{ route('pengelola.profil') }}" title="Profil & ganti kata sandi" class="flex items-center gap-2.5 min-w-0 flex-1">
                             <span class="w-9 h-9 rounded-full bg-ochre text-ink font-bold flex items-center justify-center text-xs shrink-0">{{ mb_substr(Auth::user()->name ?? 'P', 0, 1) }}</span>
@@ -85,7 +86,7 @@
 
             <!-- Bilah atas: tanggal + aksi cepat + notifikasi -->
             <header x-data="{ scrolled: false }" @scroll.window.passive="scrolled = window.scrollY > 72"
-                    class="h-14 lg:h-16 bg-canvas/85 backdrop-blur-sm border-b sticky top-0 z-10 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 transition-colors"
+                    class="h-14 lg:h-16 bg-canvas border-b sticky top-0 z-10 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 transition-colors"
                     :class="scrolled ? 'border-line/70' : 'border-transparent lg:border-line/70'">
                 <div class="flex items-center gap-2.5 min-w-0 flex-1">
                     <div class="lg:hidden w-8 h-8 rounded-lg bg-brand text-surface flex items-center justify-center font-display font-bold text-[11px] shrink-0">KT</div>
@@ -161,13 +162,13 @@
                              class="absolute right-0 mt-2 w-80 sm:w-96 bg-surface rounded-2xl shadow-xl border border-line py-2 z-50">
                             <div class="px-4 py-2.5 border-b border-line flex items-center justify-between">
                                 <div class="flex items-center space-x-2">
-                                    <h4 class="font-bold text-xs text-ink uppercase tracking-wider">Notifikasi</h4>
+                                    <h4 class="font-bold text-xs text-ink">Notifikasi</h4>
                                     <span x-show="unreadCount > 0" 
                                           x-text="unreadCount + ' Baru'"
-                                          class="text-2xs font-semibold text-brand bg-brand-wash px-2 py-0.5 rounded-full border border-line">
+                                          class="text-2xs font-semibold text-brand bg-brand-wash px-2 py-0.5 rounded border border-line">
                                     </span>
                                     <span x-show="unreadCount === 0" 
-                                          class="text-2xs font-semibold text-ink-soft bg-canvas px-2 py-0.5 rounded-full border border-line">
+                                          class="text-2xs font-semibold text-ink-soft bg-canvas px-2 py-0.5 rounded border border-line">
                                         Semua Terbaca
                                     </span>
                                 </div>
@@ -260,7 +261,7 @@
                 @else
                     <header class="page-band mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div class="min-w-0">
-                            <h1 class="text-[1.375rem] leading-tight sm:text-3xl text-brand-deep">@yield('page_title', 'Dashboard')</h1>
+                            <h1 class="text-ink">@yield('page_title', 'Dashboard')</h1>
                             @hasSection('page_subtitle')
                                 <p class="mt-1 text-xs sm:text-base text-ink-soft max-w-3xl line-clamp-2 sm:line-clamp-none">@yield('page_subtitle')</p>
                             @endif

@@ -19,7 +19,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @click="{{ $show }} = false" 
-         class="fixed inset-0 bg-ink/40 backdrop-blur-xs"></div>
+         class="fixed inset-0 bg-ink/40"></div>
 
     <div class="min-h-full flex items-end sm:items-center justify-center p-0 sm:p-4 text-left">
         <!-- Floating Surface -->

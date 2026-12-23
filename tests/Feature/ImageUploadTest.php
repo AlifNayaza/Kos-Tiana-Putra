@@ -19,11 +19,29 @@ class ImageUploadTest extends TestCase
         Storage::fake('public');
     }
 
-    public function test_items_and_rooms_without_photo_use_category_placeholder(): void
+    public function test_items_and_rooms_without_upload_use_a_real_photo(): void
     {
-        $this->assertStringEndsWith('/images/placeholders/galon.svg', $this->makeGalon()->image_url);
-        $this->assertStringEndsWith('/images/placeholders/minuman.svg', $this->makeItem(['category' => 'minuman'])->image_url);
-        $this->assertStringEndsWith('/images/placeholders/kamar.svg', $this->makeRoom()->image_url);
+        $urls = [
+            '/images/foto/galon.webp'                => $this->makeGalon()->image_url,
+            '/images/foto/minuman.webp'              => $this->makeItem(['category' => 'minuman'])->image_url,
+            '/images/foto/kopi-susu-gula-aren.webp'  => $this->makeItem(['name' => 'Kopi Susu Gula Aren'])->image_url,
+            '/images/foto/kamar.webp'                => $this->makeRoom()->image_url,
+            '/images/foto/kamar-deluxe-ac.webp'      => $this->makeRoom(['type' => 'Deluxe AC'])->image_url,
+        ];
+
+        foreach ($urls as $expected => $url) {
+            $this->assertStringEndsWith($expected, $url);
+            $this->assertFileExists(public_path($expected));
+        }
+    }
+
+    public function test_every_bundled_photo_is_credited(): void
+    {
+        $photos = array_map(fn ($f) => basename($f, '.webp'), glob(public_path('images/foto/*.webp')));
+        $credits = json_decode(file_get_contents(public_path('images/foto/kredit.json')), true);
+
+        $this->assertEqualsCanonicalizing($photos, array_column($credits, 'berkas'));
+        $this->get(route('kredit-foto'))->assertOk()->assertSee($credits[0]['fotografer']);
     }
 
     public function test_pengelola_can_add_catalog_item_with_photo(): void

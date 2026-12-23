@@ -23,12 +23,10 @@ class LoginTest extends TestCase
         // Branding & Hierarchy
         $response->assertSee('Kos Tiana Putra');
         $response->assertSeeText('Kopi hangat dan galon sampai depan pintu.');
-        $response->assertSee('Dikelola langsung oleh Pak H. Tiana');
-        $response->assertSee('Kios buka');
 
         // Form Title & Warm Subtitle
         $response->assertSee('Masuk');
-        $response->assertSee('Tagihan, pesanan, dan antrean menunggu di balik pintu ini.');
+        $response->assertSee('Pakai email yang didaftarkan pengelola.');
 
         // Inputs & Labels
         $response->assertSee('Alamat Email');
@@ -44,16 +42,15 @@ class LoginTest extends TestCase
 
         // Demo Role Switcher & Matching Corridor Spot Tags
         $response->assertSee('Coba tanpa akun');
-        $response->assertSee('Pemilik');
         $response->assertSee('Pengelola');
-        $response->assertSee('Kelola kamar, tagihan sewa bulanan, dan laporan');
-        $response->assertSee('Kios');
+        $response->assertSee('Kamar, tagihan, dan laporan');
+        $response->assertSee('Petugas kios');
         $response->assertDontSee('Warkop');
         $response->assertSee('Petugas');
-        $response->assertSee('Antrean tugas, antar galon, dan periksa stok');
+        $response->assertSee('Antrean pesanan dan stok');
         $response->assertSee('A-04');
         $response->assertSee('Penghuni');
-        $response->assertSee('Pesan menu & galon, cek tagihan sewa bulanan', false);
+        $response->assertSee('Pesan menu dan bayar sewa', false);
 
         // Footer
         $response->assertSee('Kos Tiana Putra 1');

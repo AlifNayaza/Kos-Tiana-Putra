@@ -5,27 +5,15 @@
     $isPaid = ($order->payment_status === 'lunas');
 @endphp
 
-@php
-    $statusBorder = match ($order->status) {
-        'menunggu' => 'border-l-wait',
-        'diproses' => 'border-l-process',
-        'diantar' => 'border-l-brand',
-        'selesai' => 'border-l-done',
-        default => 'border-l-line',
-    };
-@endphp
-<div data-order-id="{{ $order->id }}" data-order-status="{{ $order->status }}" class="bg-surface rounded-2xl border border-line border-l-[6px] {{ $statusBorder }} p-4 shadow-sm space-y-3 transition-shadow hover:shadow-md">
-    @php $roomShort = trim(str_replace('Kamar', '', $order->room_number)); @endphp
+<div data-order-id="{{ $order->id }}" data-order-status="{{ $order->status }}" class="bg-surface rounded-lg border border-line p-4 space-y-3">
     <!-- Baris 1: urutan antrean + papan nomor kamar (gaya pintu kos) + status -->
     <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
             @if($queueNo)
-                <span class="w-7 h-7 shrink-0 rounded-full bg-brand text-surface font-mono text-xs font-bold flex items-center justify-center"
+                <span class="w-9 h-9 shrink-0 rounded bg-ink text-white font-display text-lg font-extrabold flex items-center justify-center"
                       title="Urutan ke-{{ $queueNo }} (pesanan terlama dikerjakan dulu)">{{ $queueNo }}</span>
             @endif
-            <span class="rounded-md border-2 border-ink/80 bg-surface px-2 font-mono text-lg font-bold leading-7 text-ink tracking-wide">
-                <span class="sr-only">Kamar </span>{{ $roomShort }}
-            </span>
+            <x-key-tag :room="$order->room_number" class="text-2xl" />
         </div>
         <x-status-badge :status="$order->status" />
     </div>
@@ -34,7 +22,7 @@
     <div class="text-xs text-ink-soft flex flex-wrap items-center gap-x-2 gap-y-1">
         <span class="font-semibold text-ink">{{ $order->user->name ?? 'Penghuni' }}</span>
         @if($order->is_delayed)
-            <span class="inline-flex items-center gap-1 rounded-full bg-alert-wash px-2 py-0.5 font-semibold text-alert">
+            <span class="inline-flex items-center gap-1 rounded bg-alert-wash px-2 py-0.5 font-semibold text-alert">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 Menunggu {{ $order->wait_label }}
             </span>
@@ -80,7 +68,7 @@
 
     <!-- Catatan Pesanan (Satu baris dengan garis kiri aksen) -->
     @if($order->notes)
-        <div class="border-l-2 border-line pl-2.5 py-1 text-xs text-ink-soft flex items-start gap-1.5 bg-canvas rounded-r">
+        <div class="px-3 py-2 text-sm text-ink flex items-start gap-1.5 bg-ochre-wash rounded">
             <svg class="w-3.5 h-3.5 text-ink-faint shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
             </svg>

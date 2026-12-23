@@ -31,7 +31,7 @@ class AppServiceProvider extends ServiceProvider
 
             if (!$attributes->has('navBadges')) {
                 $bills = RentBill::query()
-                    ->selectRaw("COALESCE(SUM(CASE WHEN status = 'menunggu' AND payment_proof IS NOT NULL THEN 1 ELSE 0 END), 0) as verify")
+                    ->selectRaw("COALESCE(SUM(CASE WHEN status != 'lunas' AND payment_proof IS NOT NULL THEN 1 ELSE 0 END), 0) as verify")
                     ->selectRaw("COALESCE(SUM(CASE WHEN status IN ('menunggu','menunggak') AND due_date < ? AND payment_proof IS NULL THEN 1 ELSE 0 END), 0) as overdue", [now()->toDateString()])
                     ->first();
                 $rooms = Room::query()

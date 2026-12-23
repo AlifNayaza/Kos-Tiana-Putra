@@ -22,6 +22,10 @@ class RentBill extends Model
         'payment_date',
         'payment_method',
         'payment_proof',
+        'proof_hash',
+        'proof_reference',
+        'proof_check',
+        'auto_verified',
         'confirmed_by',
         'notes',
     ];
@@ -32,6 +36,8 @@ class RentBill extends Model
         'amount' => 'integer',
         'due_date' => 'date',
         'payment_date' => 'datetime',
+        'proof_check' => 'array',
+        'auto_verified' => 'boolean',
     ];
 
     public function tenantProfile(): BelongsTo
@@ -54,6 +60,18 @@ class RentBill extends Model
     {
         return $query->whereIn('status', ['menunggu', 'menunggak'])
             ->where('due_date', '<', now()->toDateString());
+    }
+
+    /** Bukti sudah dikirim, tetapi belum lunas: menunggu keputusan pengelola. */
+    public function scopeNeedsReview($query)
+    {
+        return $query->where('status', '!=', 'lunas')->whereNotNull('payment_proof');
+    }
+
+    /** @return array<int, array{key: string, label: string, ok: bool, detail: string}> hasil pemeriksaan otomatis */
+    public function getProofChecksAttribute(): array
+    {
+        return $this->proof_check['checks'] ?? [];
     }
 
     public function getMonthNameAttribute(): string

@@ -9,13 +9,22 @@
 
 ## Panduan Desain & Aksesibilitas
 
-Seluruh warna, ukuran teks, bayangan, dan komponen bersama didefinisikan di satu tempat: `resources/css/app.css`.
+Seluruh warna, ukuran teks, dan komponen bersama didefinisikan di satu tempat: `resources/css/app.css`.
 
-- **Warna:** semua pasangan teks/latar sudah diperiksa memenuhi WCAG AA (kontras >= 4,5:1). Gunakan `text-ink-faint` untuk teks pudar dan `text-ochre-ink` (bukan `text-ochre`) untuk teks beraksen emas.
-- **Ukuran teks:** tidak ada teks di bawah 12px (`text-2xs`). Jangan memakai ukuran arbitrer seperti `text-[10px]`.
-- **Tema per peran:** atribut `data-role` pada `<html>` mengganti `--color-brand*`. Pengelola dan penghuni memakai hijau teal; petugas memakai cokelat kopi agar langsung terasa "mode kerja".
-- **Kerangka seragam:** pengelola memakai menu samping gelap (`.nav-dark`) dan pita judul otomatis di setiap halaman (isi `@section('page_title')`, `page_subtitle`, opsional `page_actions`; `no_page_band` untuk menonaktifkan). Penghuni dan petugas memakai bilah atas berwarna (`.app-bar`). Judul memakai font display Bricolage Grotesque (`font-display`), badge status berupa pil berwarna.
-- **Komponen:** `.stat-card` (kartu angka berpenanda warna), `.action-tile` (ubin aksi cepat), `.bn-link` (navigasi bawah mobile), dan `.table-stack` (tabel yang menjadi daftar kartu di layar sempit; isi `data-label`/`data-primary`/`data-actions` pada `<td>`).
+Gagasan desainnya: **tegel dan gantungan kunci**. Warna diambil dari papan enamel dan spanduk kios. Pola diambil dari lantai tegel kunci. Nomor kamar selalu tampil sebagai gantungan kunci.
+
+- **Warna:** biru enamel (`brand`), kuning (`ochre`), dan putih keramik (`canvas`). Merah, hijau, dan teal hanya untuk status. Bidang warna selalu rata: jangan memakai gradasi, blur, atau bayangan pada kartu. Kuning hanya dipakai sebagai bidang dengan teks `ink`; untuk teks kuning di latar terang pakai `text-ochre-ink`.
+- **Kontras:** semua pasangan teks dan latar memenuhi WCAG AA (minimal 4,5:1).
+- **Ukuran teks:** isi halaman minimal 12px (`text-2xs`). Pengecualian: angka kecil pada lencana dan keterangan grafik.
+- **Tema per peran:** atribut `data-role` pada `<html>` mengganti `--color-brand*` dan pola tegel. Pengelola dan penghuni memakai biru; petugas memakai hijau daun agar langsung terasa "mode kerja".
+- **Kerangka:** pengelola memakai menu samping (`.nav-dark`) dan judul halaman otomatis (isi `@section('page_title')`, `page_subtitle`, opsional `page_actions`; `no_page_band` untuk menonaktifkan). Penghuni dan petugas memakai bilah atas berwarna (`.app-bar`) dengan lis tegel.
+- **Penanda khas:**
+  - `<x-key-tag :room="...">`: gantungan kunci nomor kamar. Ukurannya mengikuti kelas teks, misalnya `text-xl`.
+  - `.tegel`: bidang berpola tegel; ukuran ubin diatur lewat `--ubin`. `.tegel-lis` menambah lis tipis di bawah elemen.
+  - `.sobek`: kertas kuitansi dengan tepi bawah bergerigi. `.cap`: stempel status pada kuitansi.
+  - Tampak depan kos di Ringkasan pengelola: satu pintu untuk satu kamar, warna pintu mengikuti status sewa, dan nama statusnya selalu tertulis di pintu.
+- **Komponen lain:** `<x-angka>` di dalam `.angka-baris` (deret angka ringkasan), `<x-status-badge>`, `<x-proof-checks>` (hasil pemeriksaan bukti), `.bn-link` (menu bawah ponsel), dan `.table-stack` (tabel yang menjadi daftar kartu di layar sempit; isi `data-label`, `data-primary`, atau `data-actions` pada `<td>`).
+- **Foto:** foto bawaan ada di `public/images/foto/`. Nama filenya sama dengan nama menu, misalnya `kopi-susu-gula-aren.webp`. Untuk kamar, nama filenya memakai tipe kamar, misalnya `kamar-deluxe-ac.webp`. Foto unggahan pengelola selalu didahulukan. Setiap foto baru wajib dicatat di `kredit.json`; isinya tampil di halaman `/kredit-foto`.
 - **Aksesibilitas:** tautan "Lewati ke konten utama", fokus keyboard yang selalu terlihat, `aria-current` pada menu aktif, target sentuh minimal 44px, kolom isian 16px di ponsel (mencegah zoom otomatis iOS), dan menghormati `prefers-reduced-motion`. Pengguna boleh memperbesar halaman.
 
 Setelah mengubah `app.css` atau kelas Tailwind di view, jalankan `npm run build` (atau biarkan `npm run dev` aktif).

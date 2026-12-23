@@ -35,11 +35,12 @@ kos-tiana-putra/
 │   └── seeders/             # Data awal
 ├── docs/                    # Dokumentasi proyek
 ├── lang/id/                 # Pesan validasi dan navigasi halaman dalam bahasa Indonesia
-├── public/                  # Folder yang dibuka browser; images/placeholders = gambar pengganti foto
-├── python-model/            # Model prediksi stok dan pengujiannya
+├── public/                  # Folder yang dibuka browser; images/foto = foto bawaan dan kreditnya
+├── python-model/            # Model prediksi stok, pembaca bukti bayar, dan pengujiannya
 ├── resources/
 │   ├── css/app.css          # Warna, ukuran teks, dan gaya komponen
 │   ├── fonts/               # Font yang dihosting sendiri
+│   ├── images/              # Pola tegel (SVG)
 │   ├── js/                  # app.js (utama) dan charts.js (grafik)
 │   └── views/               # Tampilan Blade, dibagi per peran
 ├── routes/
@@ -62,6 +63,7 @@ Controller ada di `app/Http/Controllers/`. Tampilan ada di `resources/views/`.
 | Masuk | `/login` | `AuthController.php` | `auth/login.blade.php` |
 | Profil | `/{peran}/profil` | `ProfileController.php` | `{peran}/profil.blade.php` |
 | Bukti transfer | `/tagihan/{bill}/bukti` | `PaymentProofController.php` | (menampilkan file) |
+| Kredit foto | `/kredit-foto` | (tanpa controller) | `kredit-foto.blade.php` |
 | Notifikasi | `/notifications/...` | `NotificationController.php` | (bagian dari `layouts/`) |
 
 ### Pengelola
@@ -102,12 +104,17 @@ Controller ada di `app/Http/Controllers/`. Tampilan ada di `resources/views/`.
 | Menjalankan prediksi dari Laravel | `app/Console/Commands/PredictStockCommand.php`, `app/Jobs/RunStockPrediction.php`, `app/Support/ProcessRunner.php` |
 | Membuat, memproses, dan membatalkan pesanan | `app/Services/OrderService.php` |
 | Menerbitkan tagihan dan menandai tunggakan | `app/Services/RentBillService.php` |
+| Aturan cocok atau tidaknya bukti bayar | `app/Services/PaymentProofVerifier.php` |
+| Membaca tulisan pada foto bukti bayar | `app/Services/ProofReader.php`, `python-model/read_proof.py` |
+| Membuat bukti contoh untuk demo | `app/Console/Commands/SampleProofCommand.php`, `python-model/sample_proof.py` |
+| Mencari Python di komputer | `app/Support/PythonLocator.php` |
 | Mengirim notifikasi | `app/Services/NotificationService.php` |
 | Jadwal otomatis | `routes/console.php` |
 | Pembatasan halaman per peran | `app/Http/Middleware/RoleMiddleware.php` |
 | Kompresi dan pemadatan halaman | `app/Http/Middleware/CompressResponse.php`, `app/Http/Middleware/MinifyHtml.php` |
 | Kompresi dan cache file saat `php artisan serve` | `server.php` |
-| Unggah foto kamar dan menu | `app/Support/ImageUpload.php` |
+| Unggah foto kamar dan menu, dan pemilihan foto bawaan | `app/Support/ImageUpload.php` |
+| Daftar foto bawaan dan lisensinya | `public/images/foto/kredit.json` |
 | Tautan telepon dan WhatsApp | `app/Support/Phone.php` |
 | Rekening, metode bayar, dan mode demo | `config/kos.php` |
 | Data awal | `database/seeders/DatabaseSeeder.php` |
@@ -127,7 +134,8 @@ Semua ada di `resources/views/`.
 | `layouts/partials/charts-script.blade.php` | Pemuat grafik (Chart.js) |
 | `layouts/partials/tailwind-fallback.blade.php` | Tampilan cadangan bila aset belum di-build |
 | `petugas/partials/` | Kartu antrean dan baris stok |
-| `components/` | Komponen bersama, misalnya `<x-status-badge>`, `<x-price>`, dan `<x-bottom-sheet>` |
+| `penghuni/partials/kuitansi.blade.php` | Kuitansi sewa di beranda penghuni |
+| `components/` | Komponen bersama, misalnya `<x-key-tag>`, `<x-status-badge>`, `<x-angka>`, `<x-proof-checks>`, dan `<x-bottom-sheet>` |
 
 Aturan warna, ukuran teks, dan komponen ada di [panduan tampilan](panduan-tampilan.md).
 

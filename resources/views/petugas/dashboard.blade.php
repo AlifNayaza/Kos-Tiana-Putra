@@ -86,7 +86,7 @@
     <!-- ============================================================== -->
     <div class="flex items-center justify-between pb-1">
         <div>
-            <h1 class="text-3xl text-brand-deep leading-tight">Antrean</h1>
+            <h1 class="text-ink">Antrean</h1>
             <p class="text-xs text-ink-soft mt-0.5">
                 <b class="text-ink">{{ $orders->count() }} pesanan aktif</b>
                 <span class="text-ink-faint">·</span>
@@ -137,7 +137,7 @@
                 <span>Galon saja</span>
             </label>
             <a href="{{ route('petugas.history') }}"
-               class="inline-flex items-center gap-1.5 min-h-[36px] rounded-full border border-line bg-surface px-3 text-ink-soft hover:text-brand transition-colors">
+               class="inline-flex items-center gap-1.5 min-h-[36px] rounded border border-line bg-surface px-3 text-ink-soft hover:text-brand transition-colors">
                 <span class="w-1.5 h-1.5 rounded-full bg-done"></span>
                 Selesai hari ini <strong class="text-ink tabular-nums">{{ $metrics['selesai'] }}</strong>
             </a>
@@ -166,7 +166,7 @@
                     <div class="flex items-center justify-between pb-2 border-b border-line px-1">
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-wait"></span>
-                            <h2 class="text-xs font-bold text-ink-soft uppercase tracking-wider">Menunggu</h2>
+                            <h2 class="text-xs font-bold text-ink-soft">Menunggu</h2>
                         </div>
                         <span class="text-xs font-semibold text-ink-faint tabular-nums">{{ $metrics['menunggu'] }}</span>
                     </div>
@@ -188,7 +188,7 @@
                     <div class="flex items-center justify-between pb-2 border-b border-line px-1">
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-process"></span>
-                            <h2 class="text-xs font-bold text-ink-soft uppercase tracking-wider">Diproses</h2>
+                            <h2 class="text-xs font-bold text-ink-soft">Diproses</h2>
                         </div>
                         <span class="text-xs font-semibold text-ink-faint tabular-nums">{{ $metrics['diproses'] }}</span>
                     </div>
@@ -210,7 +210,7 @@
                     <div class="flex items-center justify-between pb-2 border-b border-line px-1">
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-brand"></span>
-                            <h2 class="text-xs font-bold text-ink-soft uppercase tracking-wider">Diantar</h2>
+                            <h2 class="text-xs font-bold text-ink-soft">Diantar</h2>
                         </div>
                         <span class="text-xs font-semibold text-ink-faint tabular-nums">{{ $metrics['diantar'] }}</span>
                     </div>

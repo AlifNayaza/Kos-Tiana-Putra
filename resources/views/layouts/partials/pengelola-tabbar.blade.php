@@ -43,7 +43,7 @@
 <div class="lg:hidden" x-data="{ quickOpen: false, moreOpen: false }" @keydown.escape.window="quickOpen = false; moreOpen = false">
 
     <!-- Bilah bawah -->
-    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)]" aria-label="Menu utama">
+    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]" aria-label="Menu utama">
         <ul class="grid grid-cols-5 items-end" role="list">
             @foreach($left as $t)
                 @php $on = request()->routeIs($t['match']); @endphp

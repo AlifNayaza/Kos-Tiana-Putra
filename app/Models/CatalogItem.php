@@ -104,9 +104,9 @@ class CatalogItem extends Model
         return 'Rp ' . number_format($this->price, 0, ',', '.');
     }
 
-    /** Foto menu, atau placeholder sesuai kategori (makanan/minuman/galon) bila belum diunggah. */
+    /** Foto unggahan pengelola, atau foto bawaan bila belum ada unggahan. */
     public function getImageUrlAttribute(): string
     {
-        return ImageUpload::url($this->image, $this->category ?: 'makanan');
+        return ImageUpload::url($this->image, $this->category ?: 'makanan', $this->name);
     }
 }

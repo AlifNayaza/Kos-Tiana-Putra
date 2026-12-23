@@ -45,23 +45,23 @@
                 : 0;
         @endphp
         <!-- Header petugas mengecil saat digulir agar ruang kerja di HP lebih lega -->
-        <header class="app-bar sticky top-0 z-40 rounded-b-[1.75rem] shadow-md"
+        <header class="app-bar tegel-lis sticky top-0 z-40"
                 @if($isPetugas) x-data="{ scrolled: false }" @scroll.window.passive="scrolled = window.scrollY > 40" @endif>
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 w-full flex items-center justify-between transition-[padding] duration-200"
                  @if($isPetugas) :class="scrolled && '!py-2'" @endif>
                 <!-- Brand & Room Pill -->
                 <div class="flex items-center space-x-3">
                     <a href="{{ Auth::user()->isPetugas() ? route('petugas.antrean') : route('penghuni.beranda') }}"
-                       class="w-10 h-10 rounded-xl bg-white text-brand-deep flex items-center justify-center font-bold text-sm shadow-md flex-shrink-0 transition-transform hover:scale-105" aria-label="Kos Tiana Putra, ke beranda">
+                       class="w-10 h-10 bg-white text-brand flex items-center justify-center font-display font-extrabold text-lg flex-shrink-0 rounded" aria-label="Kos Tiana Putra, ke beranda">
                         KT
                     </a>
                     <div class="min-w-0">
                         <span class="block font-display font-bold text-white text-base leading-tight whitespace-nowrap">Kos Tiana Putra 1</span>
                         <p class="mt-0.5 flex items-center gap-1.5 text-xs text-white/90 font-medium whitespace-nowrap">
                             @if(Auth::user() && Auth::user()->isPenghuni() && Auth::user()->tenantProfile && Auth::user()->tenantProfile->room)
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-2xs font-bold bg-white text-brand-deep tabular-nums">{{ Auth::user()->tenantProfile->room->room_number }}</span>
+                                <x-key-tag :room="Auth::user()->tenantProfile->room->room_number" class="text-sm" style="--lubang: var(--color-brand)" />
                             @elseif($isPetugas)
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-2xs font-bold bg-white/20 text-white">Petugas</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-2xs font-bold bg-white/20 text-white">Petugas</span>
                             @endif
                             @if($isPetugas)
                                 <a href="{{ route('petugas.antrean') }}" class="inline-flex items-center gap-1.5 truncate hover:text-white">
@@ -73,8 +73,6 @@
                                         Antrean kosong
                                     @endif
                                 </a>
-                            @else
-                                <span class="truncate hidden min-[400px]:inline">@yield('header_subtitle', 'Layanan Kos')</span>
                             @endif
                         </p>
                     </div>
@@ -86,22 +84,22 @@
                     <nav class="hidden md:flex items-center gap-1.5 whitespace-nowrap">
                         <a href="{{ route('penghuni.beranda') }}"
                            @if(request()->routeIs('penghuni.beranda')) aria-current="page" @endif
-                           class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors {{ request()->routeIs('penghuni.beranda') ? 'bg-white text-brand-deep font-bold shadow-sm' : 'text-white/90 hover:text-white hover:bg-white/15 font-medium' }}">
+                           class="app-nav">
                             Beranda
                         </a>
                         <a href="{{ route('penghuni.katalog') }}"
                            @if(request()->routeIs('penghuni.katalog*') || request()->routeIs('penghuni.menu*')) aria-current="page" @endif
-                           class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors {{ request()->routeIs('penghuni.katalog*') || request()->routeIs('penghuni.menu*') ? 'bg-white text-brand-deep font-bold shadow-sm' : 'text-white/90 hover:text-white hover:bg-white/15 font-medium' }}">
+                           class="app-nav">
                             Pesan Menu
                         </a>
                         <a href="{{ route('penghuni.pesanan') }}"
                            @if(request()->routeIs('penghuni.pesanan*')) aria-current="page" @endif
-                           class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors {{ request()->routeIs('penghuni.pesanan*') ? 'bg-white text-brand-deep font-bold shadow-sm' : 'text-white/90 hover:text-white hover:bg-white/15 font-medium' }}">
+                           class="app-nav">
                             Pesanan Saya
                         </a>
                         <a href="{{ route('penghuni.tagihan') }}"
                            @if(request()->routeIs('penghuni.tagihan*')) aria-current="page" @endif
-                           class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors {{ request()->routeIs('penghuni.tagihan*') ? 'bg-white text-brand-deep font-bold shadow-sm' : 'text-white/90 hover:text-white hover:bg-white/15 font-medium' }}">
+                           class="app-nav">
                             Tagihan Sewa
                         </a>
                     </nav>
@@ -109,25 +107,25 @@
                     <nav class="hidden md:flex items-center gap-1.5 whitespace-nowrap">
                         <a href="{{ route('petugas.dashboard') }}"
                            @if(request()->routeIs('petugas.dashboard') || request()->routeIs('petugas.antrean')) aria-current="page" @endif
-                           class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 {{ request()->routeIs('petugas.dashboard') || request()->routeIs('petugas.antrean') ? 'bg-white text-brand-deep font-bold shadow-sm' : 'text-white/90 hover:text-white hover:bg-white/15 font-medium' }}">
+                           class="app-nav">
                             <span>Antrean</span>
                             @if($petugasActiveCount > 0)
-                                <span class="px-1.5 py-0.2 rounded-full text-2xs font-bold tabular-nums {{ request()->routeIs('petugas.dashboard') || request()->routeIs('petugas.antrean') ? 'bg-brand-deep text-white' : 'bg-ochre text-ink' }}">
+                                <span class="px-1.5 py-0.2 rounded text-2xs font-bold tabular-nums bg-ink text-white">
                                     {{ $petugasActiveCount }}
                                 </span>
                             @endif
                         </a>
                         <a href="{{ route('petugas.stocks.index') }}"
                            @if(request()->routeIs('petugas.stocks*') || request()->routeIs('petugas.stok')) aria-current="page" @endif
-                           class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 {{ request()->routeIs('petugas.stocks*') || request()->routeIs('petugas.stok') ? 'bg-white text-brand-deep font-bold shadow-sm' : 'text-white/90 hover:text-white hover:bg-white/15 font-medium' }}">
+                           class="app-nav">
                             <span>Stok</span>
                             @if($petugasLowStock > 0)
-                                <span class="px-1.5 rounded-full text-2xs font-bold tabular-nums bg-ochre text-ink" title="{{ $petugasLowStock }} barang menipis">{{ $petugasLowStock }}</span>
+                                <span class="px-1.5 rounded text-2xs font-bold tabular-nums bg-ink text-white" title="{{ $petugasLowStock }} barang menipis">{{ $petugasLowStock }}</span>
                             @endif
                         </a>
                         <a href="{{ route('petugas.history') }}"
                            @if(request()->routeIs('petugas.history*') || request()->routeIs('petugas.riwayat')) aria-current="page" @endif
-                           class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors {{ request()->routeIs('petugas.history*') || request()->routeIs('petugas.riwayat') ? 'bg-white text-brand-deep font-bold shadow-sm' : 'text-white/90 hover:text-white hover:bg-white/15 font-medium' }}">
+                           class="app-nav">
                             Riwayat
                         </a>
                     </nav>
@@ -152,7 +150,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                             </svg>
                             <span x-show="unreadCount > 0" x-cloak x-text="unreadCount > 9 ? '9+' : unreadCount"
-                                  class="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-ochre text-ink text-[10px] font-bold leading-[18px] text-center ring-2 ring-brand-deep"></span>
+                                  class="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-ochre text-ink text-[10px] font-bold leading-[18px] text-center ring-2 ring-brand"></span>
                         </button>
 
                         <!-- Notification Menu -->
@@ -162,13 +160,13 @@
                              class="absolute right-0 mt-2 w-80 sm:w-96 bg-surface rounded-2xl shadow-xl border border-line py-2 z-50">
                             <div class="px-4 py-2.5 border-b border-line flex items-center justify-between">
                                 <div class="flex items-center space-x-2">
-                                    <span class="font-bold text-xs text-ink uppercase tracking-wider">Notifikasi</span>
+                                    <span class="font-bold text-xs text-ink">Notifikasi</span>
                                     <span x-show="unreadCount > 0"
                                           x-text="unreadCount + ' Baru'"
-                                          class="text-2xs font-semibold text-brand bg-brand-wash px-2 py-0.5 rounded-full border border-line">
+                                          class="text-2xs font-semibold text-brand bg-brand-wash px-2 py-0.5 rounded border border-line">
                                     </span>
                                     <span x-show="unreadCount === 0"
-                                          class="text-2xs font-semibold text-ink-soft bg-canvas px-2 py-0.5 rounded-full border border-line">
+                                          class="text-2xs font-semibold text-ink-soft bg-canvas px-2 py-0.5 rounded border border-line">
                                         Semua Terbaca
                                     </span>
                                 </div>
@@ -250,7 +248,7 @@
                     <!-- Profile & Role Switcher Dropdown -->
                     <div class="relative {{ $isPetugas ? 'hidden md:block' : '' }}">
                         <button type="button" @click="userMenu = !userMenu" aria-label="Menu akun" aria-haspopup="true" :aria-expanded="userMenu"
-                                class="w-10 h-10 rounded-full bg-white text-brand-deep font-bold flex items-center justify-center text-sm hover:ring-4 hover:ring-white/30 transition-all shadow-sm">
+                                class="w-10 h-10 rounded border-2 border-white/70 text-white font-bold flex items-center justify-center text-sm hover:bg-white hover:text-brand transition-colors">
                             {{ substr(Auth::user()->name ?? 'U', 0, 1) }}
                         </button>
 
@@ -262,7 +260,7 @@
                                 <p class="text-xs font-bold text-ink truncate">{{ Auth::user()->name ?? 'Pengguna' }}</p>
                                 <p class="text-2xs text-ink-soft truncate">{{ Auth::user()->email ?? '' }}</p>
                                 <div class="mt-1">
-                                    <span class="inline-block text-2xs font-bold text-brand bg-brand-wash px-2 py-0.5 rounded-full border border-line">
+                                    <span class="inline-block text-2xs font-bold text-brand bg-brand-wash px-2 py-0.5 rounded border border-line">
                                         Peran: {{ ucfirst(Auth::user()->role) }}
                                     </span>
                                 </div>
@@ -273,7 +271,7 @@
                             <!-- Fast Demo Role Switcher (khusus development: config kos.demo_login) -->
                             @if(config('kos.demo_login'))
                             <div class="px-3 py-2 border-b border-line bg-canvas">
-                                <p class="text-2xs font-semibold text-ink-faint uppercase tracking-wider mb-1.5">Ganti Demo Role</p>
+                                <p class="text-2xs font-semibold text-ink-faint mb-1.5">Ganti Demo Role</p>
                                 <div class="grid grid-cols-3 gap-1">
                                     <a href="{{ route('demo.login', 'penghuni') }}" class="text-2xs text-center py-1 rounded {{ Auth::user()->isPenghuni() ? 'bg-brand-wash text-brand font-semibold border border-line' : 'bg-surface border border-line text-ink-soft hover:bg-canvas' }}">Penghuni</a>
                                     <a href="{{ route('demo.login', 'petugas') }}" class="text-2xs text-center py-1 rounded {{ Auth::user()->isPetugas() ? 'bg-brand-wash text-brand font-semibold border border-line' : 'bg-surface border border-line text-ink-soft hover:bg-canvas' }}">Petugas</a>
@@ -307,7 +305,7 @@
         <!-- ============================================================== -->
         <!-- FIXED BOTTOM NAVIGATION BAR (Mobile Only: STRICTLY md:hidden) -->
         <!-- ============================================================== -->
-        <nav aria-label="Navigasi utama" class="fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-md border-t border-line shadow-[0_-4px_16px_rgb(23_33_31/0.08)] md:hidden pb-[env(safe-area-inset-bottom,0px)]">
+        <nav aria-label="Navigasi utama" class="fixed bottom-0 inset-x-0 z-40 bg-surface border-t-2 border-ink md:hidden pb-[env(safe-area-inset-bottom,0px)]">
             <div class="max-w-lg mx-auto grid grid-cols-4 items-stretch px-2">
 
                 @if(Auth::user() && Auth::user()->isPetugas())

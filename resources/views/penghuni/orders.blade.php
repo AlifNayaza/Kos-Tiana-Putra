@@ -79,7 +79,7 @@
     <!-- Header Halaman -->
     <div class="flex items-center justify-between pb-1">
         <div>
-            <h1 class="text-3xl text-brand-deep">Pesanan Saya</h1>
+            <h1 class="text-ink">Pesanan Saya</h1>
             <p class="text-xs text-ink-soft">Pantau status antrean dan riwayat pemesanan kamar</p>
         </div>
     </div>
@@ -92,7 +92,7 @@
                 class="min-h-[44px] rounded-lg transition-colors flex items-center justify-center gap-2">
             <span>Sedang Berjalan</span>
             @if($activeOrders->count() > 0)
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-2xs font-bold bg-brand-wash text-brand tabular-nums">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-2xs font-bold bg-brand-wash text-brand tabular-nums">
                     {{ $activeOrders->count() }}
                 </span>
             @endif
@@ -104,7 +104,7 @@
                 class="min-h-[44px] rounded-lg transition-colors flex items-center justify-center gap-2">
             <span>Riwayat Selesai</span>
             @if($completedOrders->total() > 0)
-                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-2xs font-medium bg-line text-ink-soft tabular-nums">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-2xs font-medium bg-line text-ink-soft tabular-nums">
                     {{ $completedOrders->total() }}
                 </span>
             @endif
@@ -124,7 +124,7 @@
                         <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <span class="font-mono text-xs font-bold text-ink whitespace-nowrap">{{ $order->order_code }}</span>
                             @if($order->order_type === 'quick_galon')
-                                <span class="text-2xs font-medium text-ink-soft bg-canvas px-2 py-0.5 rounded-full border border-line">
+                                <span class="text-2xs font-medium text-ink-soft bg-canvas px-2 py-0.5 rounded border border-line">
                                     Galon
                                 </span>
                             @endif

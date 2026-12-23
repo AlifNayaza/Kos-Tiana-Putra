@@ -74,9 +74,9 @@ class Room extends Model
         return 'Rp ' . number_format($this->monthly_price, 0, ',', '.');
     }
 
-    /** Foto kamar, atau placeholder kamar bila belum diunggah. */
+    /** Foto unggahan pengelola, atau foto contoh sesuai tipe kamar bila belum ada unggahan. */
     public function getImageUrlAttribute(): string
     {
-        return ImageUpload::url($this->image, 'kamar');
+        return ImageUpload::url($this->image, 'kamar', 'kamar ' . $this->type);
     }
 }

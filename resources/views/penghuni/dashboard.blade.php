@@ -2,346 +2,144 @@
 
 @section('content')
 @php
-    $hour = (int) now()->format('H');
-    $greeting = $hour < 11 ? 'pagi' : ($hour < 15 ? 'siang' : ($hour < 18 ? 'sore' : 'malam'));
     $firstName = explode(' ', trim(Auth::user()->name))[0] ?? 'Penghuni';
-    $billStatus = $activeBill?->effective_status;
-    $billTile = match ($billStatus) {
-        'lunas' => ['Lunas', 'text-done'],
-        'menunggak' => ['Menunggak', 'text-alert'],
-        'menunggu_verifikasi' => ['Dicek pengelola', 'text-wait'],
-        'menunggu' => ['Belum dibayar', 'text-wait'],
-        default => ['Lihat riwayat', 'text-ink-soft'],
-    };
+    // Lantai papan catur: foto kios berselang-seling dengan tegel
+    $tiles = $menuItems->take(4);
 @endphp
 
-<!-- Sapaan + aksi cepat: tiga hal yang paling sering dilakukan penghuni -->
-<section aria-labelledby="hero-title" class="mb-5 relative overflow-hidden rounded-3xl bg-gradient-to-br from-ochre-wash via-surface to-brand-wash text-ink p-5 shadow-sm border border-line">
-    <div class="absolute -right-8 -top-10 w-44 h-44 rounded-full bg-ochre/25 blur-2xl" aria-hidden="true"></div>
-    <div class="relative">
-        <p class="text-sm font-semibold text-ochre-ink">{{ now()->translatedFormat('l, d F') }}</p>
-        <h1 id="hero-title" class="mt-0.5 text-3xl text-brand-deep">Halo, {{ $firstName }}</h1>
-        <p class="mt-1 text-sm text-ink-soft">
-            {{ $room ? $room->room_number : 'Penghuni' }} &middot; Selamat {{ $greeting }}, mau pesan apa hari ini?
-        </p>
-
-        <div class="mt-4 grid grid-cols-3 gap-2.5">
-            <a href="{{ route('penghuni.katalog', ['category' => 'galon']) }}" class="action-tile text-ink">
-                <span class="w-10 h-10 rounded-xl bg-process-wash text-process flex items-center justify-center" aria-hidden="true">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3.5c-3 4-5 6.5-5 9a5 5 0 0010 0c0-2.5-2-5-5-9z"/></svg>
-                </span>
-                <span class="text-sm font-bold leading-tight">Pesan galon</span>
-            </a>
-            <a href="{{ route('penghuni.katalog') }}" class="action-tile text-ink">
-                <span class="w-10 h-10 rounded-xl bg-ochre-wash text-ochre-ink flex items-center justify-center" aria-hidden="true">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                </span>
-                <span class="text-sm font-bold leading-tight">Pesan menu</span>
-            </a>
-            <a href="{{ route('penghuni.tagihan') }}" class="action-tile text-ink">
-                <span class="w-10 h-10 rounded-xl bg-brand-wash text-brand flex items-center justify-center" aria-hidden="true">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                </span>
-                <span class="leading-tight">
-                    <span class="block text-sm font-bold">Tagihan</span>
-                    <span class="block text-2xs font-semibold {{ $billTile[1] }}">{{ $billTile[0] }}</span>
-                </span>
-            </a>
-        </div>
-    </div>
-</section>
-
-
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start" x-data="{
+<div class="space-y-8" x-data="{
     changeGalonSheet: false,
     selectedGalonId: {{ $lastGalonItem->id ?? 0 }},
     selectedGalonName: '{{ addslashes($lastGalonItem->name ?? 'Galon') }}',
     selectedGalonPrice: {{ $lastGalonItem->price ?? 0 }},
+    selectedGalonImage: '{{ $lastGalonItem->image_url ?? '' }}',
     galonQty: {{ $lastGalonQty ?? 1 }},
-    roomFacilitiesOpen: false,
     get galonSubtotalFormatted() {
         return 'Rp ' + (this.selectedGalonPrice * this.galonQty).toLocaleString('id-ID');
     }
 }">
 
-    <!-- ============================================================== -->
-    <!-- ELEMEN A: STATUS TAGIHAN BULAN BERJALAN (DOM 1, Desktop Kanan) -->
-    <!-- ============================================================== -->
-    <div class="lg:col-start-2 lg:row-start-1 space-y-3">
-        @if($activeBill)
-            @php
-                $statusType = $activeBill->effective_status;
-            @endphp
-
-            @if($statusType === 'menunggak')
-                <!-- Status Menunggak (Aksen Merah Fungsional) -->
-                <div class="bg-surface rounded-xl border border-line p-4 sm:p-5 text-ink shadow-xs relative overflow-hidden">
-                    <div class="absolute top-0 left-0 bottom-0 w-1.5 bg-alert"></div>
-                    <div class="flex items-start justify-between gap-3 pl-1">
-                        <div>
-                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span class="font-mono text-xs text-ink-soft font-semibold whitespace-nowrap">{{ $activeBill->bill_code }}</span>
-                                <x-status-badge status="menunggak" label="Menunggak" />
-                            </div>
-                            <h2 class="text-sm sm:text-base font-bold text-ink mt-1.5">
-                                Tagihan {{ $activeBill->month_name }} menunggak {{ $activeBill->days_overdue > 0 ? $activeBill->days_overdue . ' hari' : '' }}
-                            </h2>
-                            <p class="text-xs text-ink-soft mt-0.5">
-                                Jatuh tempo {{ $activeBill->due_date ? $activeBill->due_date->translatedFormat('d F Y') : '-' }}
-                            </p>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-xs text-ink-faint block font-medium">Total</span>
-                            <span class="text-base sm:text-lg font-bold text-alert whitespace-nowrap tabular-nums">
-                                {{ $activeBill->formatted_amount }}
-                            </span>
-                        </div>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-line flex items-center justify-between pl-1">
-                        <span class="text-xs text-ink-soft">Sewa {{ $room ? $room->room_number : 'kamar' }}</span>
-                        <a href="{{ route('penghuni.tagihan') }}" 
-                           class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-brand hover:bg-brand-deep text-surface rounded-xl text-xs font-semibold transition-colors">
-                            Bayar sekarang
-                        </a>
-                    </div>
-                </div>
-
-            @elseif($statusType === 'menunggu_verifikasi')
-                <!-- Status Menunggu Verifikasi (Netral / Kuning Fungsional) -->
-                <div class="bg-surface rounded-xl border border-line p-4 sm:p-5 text-ink shadow-xs">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span class="font-mono text-xs text-ink-soft whitespace-nowrap">{{ $activeBill->bill_code }}</span>
-                                <x-status-badge status="menunggu_verifikasi" label="Menunggu Verifikasi" />
-                            </div>
-                            <h2 class="text-sm sm:text-base font-bold text-ink mt-1.5">
-                                Bukti bayar sedang dicek pengelola
-                            </h2>
-                            <p class="text-xs text-ink-soft mt-0.5">
-                                Tagihan {{ $activeBill->period_label }} &bull; Verifikasi maksimal 1x24 jam
-                            </p>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-xs text-ink-faint block font-medium">Nominal</span>
-                            <span class="text-base sm:text-lg font-bold text-ink whitespace-nowrap tabular-nums">
-                                {{ $activeBill->formatted_amount }}
-                            </span>
-                        </div>
-                    </div>
-                    <div class="mt-3 pt-3 border-t border-line flex items-center justify-between text-xs">
-                        <span class="text-ink-soft">Metode: {{ $activeBill->payment_method ?? 'Transfer Bank' }}</span>
-                        <a href="{{ route('penghuni.tagihan') }}" class="font-semibold text-brand hover:text-brand-deep">
-                            Lihat rincian
-                        </a>
-                    </div>
-                </div>
-
-            @elseif($statusType === 'lunas')
-                <!-- Status Lunas (Satu Baris Tenang) -->
-                <div class="bg-surface rounded-xl border border-line p-4 flex items-center justify-between gap-3 text-xs shadow-xs">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <x-status-badge status="lunas" label="Lunas" />
-                        <span class="text-ink-soft font-medium truncate">
-                            Tagihan {{ $activeBill->period_label }} lunas
-                        </span>
-                    </div>
-                    <div class="flex items-center gap-3 flex-shrink-0">
-                        <span class="font-semibold text-ink whitespace-nowrap tabular-nums">
-                            {{ $activeBill->formatted_amount }}
-                        </span>
-                        <a href="{{ route('penghuni.tagihan') }}" class="font-semibold text-brand hover:text-brand-deep">
-                            Nota
-                        </a>
-                    </div>
-                </div>
-
-            @else
-                <!-- Menunggu Pembayaran (Belum Jatuh Tempo) -->
-                <div class="bg-surface rounded-xl border border-line p-4 sm:p-5 text-ink shadow-xs">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                <span class="font-mono text-xs text-ink-soft whitespace-nowrap">{{ $activeBill->bill_code }}</span>
-                                <x-status-badge status="menunggu" label="Menunggu Pembayaran" />
-                            </div>
-                            <h2 class="text-sm sm:text-base font-bold text-ink mt-1.5">
-                                Tagihan {{ $activeBill->period_label }}
-                            </h2>
-                            <p class="text-xs text-ink-soft mt-0.5">
-                                Jatuh tempo {{ $activeBill->due_date ? $activeBill->due_date->translatedFormat('d F Y') : '-' }}
-                            </p>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-xs text-ink-faint block font-medium">Total</span>
-                            <span class="text-base sm:text-lg font-bold text-ink whitespace-nowrap tabular-nums">
-                                {{ $activeBill->formatted_amount }}
-                            </span>
-                        </div>
-                    </div>
-                    <div class="mt-4 pt-3 border-t border-line flex items-center justify-between">
-                        <span class="text-xs text-ink-soft">Kamar {{ $room ? $room->room_number : '' }}</span>
-                        <a href="{{ route('penghuni.tagihan') }}" 
-                           class="inline-flex items-center justify-center min-h-[44px] px-4 py-2 bg-brand hover:bg-brand-deep text-surface rounded-xl text-xs font-semibold transition-colors">
-                            Bayar sekarang
-                        </a>
-                    </div>
-                </div>
+    <!-- 1. Sapaan: gantungan kunci kamar + lantai tegel berisi foto kios -->
+    <section aria-labelledby="hero-title" class="bg-brand text-white grid md:grid-cols-[minmax(0,1fr)_auto] rounded-lg overflow-hidden">
+        <div class="p-5 sm:p-8 flex flex-col justify-between gap-6">
+            @if($room)
+                <x-key-tag :room="$room->room_number" class="self-start text-4xl sm:text-5xl -rotate-3" style="--lubang: var(--color-brand)" />
             @endif
-        @endif
-    </div>
-
-    <!-- ============================================================== -->
-    <!-- ELEMEN B: PESANAN AKTIF (DOM 2, Desktop Kiri)                 -->
-    <!-- ============================================================== -->
-    <div class="lg:col-start-1 lg:row-start-1 space-y-3">
-        @if($activeOrders->isNotEmpty())
-            <div class="space-y-3">
-                <div class="flex items-center justify-between">
-                    <span class="text-2xs font-bold text-ink-faint uppercase tracking-wider">Pesanan Berjalan</span>
-                    <a href="{{ route('penghuni.pesanan') }}" class="text-xs font-semibold text-brand hover:text-brand-deep">
-                        Lihat semua ({{ $activeOrders->count() }})
-                    </a>
+            <div>
+                <p class="text-sm text-white/85">{{ now()->translatedFormat('l, d F') }}</p>
+                <h1 id="hero-title" class="mt-1">Halo, {{ $firstName }}.<br>Lapar atau haus?</h1>
+                <a href="{{ route('penghuni.katalog') }}" class="mt-5 inline-flex items-center min-h-[48px] px-5 rounded bg-ochre text-ink text-base font-bold hover:bg-white">Pesan ke kamar</a>
+            </div>
+        </div>
+        <div class="tegel grid grid-cols-4 content-start md:w-[26rem] lg:w-[34rem]" style="background-size: 12.5% auto" aria-hidden="true">
+            @foreach(range(0, 7) as $i)
+                @php $photo = ($i + intdiv($i, 4)) % 2 === 0 ? $tiles->get(intdiv($i, 2)) : null; @endphp
+                <div class="min-w-0 aspect-square {{ $i > 3 ? 'hidden md:block' : '' }}">
+                    @if($photo)<img src="{{ $photo->image_url }}" alt="" width="160" height="160" class="w-full h-full object-cover" @if($i === 0) fetchpriority="high" @endif>@endif
                 </div>
+            @endforeach
+        </div>
+    </section>
 
+    <!-- 2. Pesanan yang sedang berjalan -->
+    @if($activeOrders->isNotEmpty())
+        <section aria-labelledby="aktif-title">
+            <div class="flex items-baseline justify-between gap-3 mb-3">
+                <h2 id="aktif-title" class="section-title text-2xl text-ink">Sedang disiapkan</h2>
+                <a href="{{ route('penghuni.pesanan') }}" class="text-sm font-semibold text-brand underline underline-offset-4">Lihat semua ({{ $activeOrders->count() }})</a>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
                 @foreach($activeOrders->take(2) as $ord)
-                    <a href="{{ route('penghuni.pesanan') }}" 
-                       class="block bg-surface rounded-xl border border-line hover:border-ink-faint p-4 transition-colors shadow-xs group">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0 flex-1">
-                                <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                    <span class="font-mono text-xs font-semibold text-ink whitespace-nowrap">{{ $ord->order_code }}</span>
-                                    @if($ord->order_type === 'quick_galon')
-                                        <span class="text-2xs font-medium text-ink-soft bg-canvas px-2 py-0.5 rounded-full border border-line">Galon</span>
-                                    @endif
-                                </div>
-                                <p class="text-xs text-ink-soft font-medium mt-1 truncate">
-                                    {{ $ord->items->pluck('item_name')->join(', ') }}
-                                </p>
+                    <a href="{{ route('penghuni.pesanan') }}" class="block bg-surface rounded-lg border border-line hover:border-brand p-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <p class="text-base font-bold text-ink truncate">{{ $ord->items->pluck('item_name')->join(', ') }}</p>
+                                <p class="text-xs text-ink-soft mt-0.5">{{ $ord->order_code }} &middot; diperbarui {{ $ord->updated_at->locale('id')->diffForHumans() }}</p>
                             </div>
-                            <div class="text-right shrink-0 max-w-[45%]">
-                                <x-status-badge :status="$ord->status" />
-                                <span class="block text-2xs text-ink-faint mt-1">
-                                    diperbarui {{ $ord->updated_at->locale('id')->diffForHumans() }}
-                                </span>
-                            </div>
+                            <x-status-badge :status="$ord->status" class="shrink-0" />
                         </div>
-
-                        <!-- Stepper Ringkas -->
-                        <div class="mt-3 pt-3 border-t border-line">
-                            <x-order-stepper :status="$ord->status" :compact="true" />
-                        </div>
+                        <x-order-stepper :status="$ord->status" :compact="true" class="mt-4" />
                     </a>
                 @endforeach
             </div>
-        @endif
-    </div>
+        </section>
+    @endif
 
-    <!-- ============================================================== -->
-    <!-- ELEMEN C: PESAN ULANG GALON TERAKHIR (DOM 3, Desktop Kiri)     -->
-    <!-- ============================================================== -->
-    <div class="lg:col-start-1 lg:row-start-2">
-        <div class="bg-surface rounded-xl border border-line p-4 sm:p-5 text-ink shadow-xs space-y-4">
-            <div class="flex items-center justify-between pb-3 border-b border-line">
-                <div>
-                    <h2 class="text-sm sm:text-base font-bold text-ink">Pesan ulang galon terakhir</h2>
-                    <p class="text-xs text-ink-soft mt-0.5">Diantar dan dipasangkan langsung ke dispenser kamar</p>
-                </div>
-                <button type="button" 
-                        @click="changeGalonSheet = true" 
-                        class="text-xs font-semibold text-brand hover:text-brand-deep underline underline-offset-2 transition-colors">
-                    Ganti
-                </button>
-            </div>
-
-            <form action="{{ route('penghuni.quick_galon') }}" method="POST" class="space-y-4">
+    <!-- 3. Galon sekali tekan + kuitansi sewa -->
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6 items-start">
+        <section aria-labelledby="galon-title" class="bg-surface rounded-lg border border-line overflow-hidden grid grid-cols-[6.5rem_minmax(0,1fr)] sm:grid-cols-[15rem_minmax(0,1fr)]">
+            <img :src="selectedGalonImage" src="{{ $lastGalonItem->image_url ?? '' }}" alt="" class="w-full h-full object-cover bg-canvas">
+            <form action="{{ route('penghuni.quick_galon') }}" method="POST" class="min-w-0 p-4 sm:p-6 flex flex-col gap-4">
                 @csrf
                 <input type="hidden" name="catalog_item_id" :value="selectedGalonId">
                 <input type="hidden" name="quantity" :value="galonQty">
 
-                <!-- Baris Merek & Harga -->
-                <div class="flex items-center justify-between bg-canvas rounded-xl p-3 border border-line">
-                    <div>
-                        <span class="text-xs font-bold text-ink block" x-text="selectedGalonName"></span>
-                        <span class="text-xs text-ink-soft tabular-nums" 
-                              x-text="'Rp ' + selectedGalonPrice.toLocaleString('id-ID') + ' per galon'"></span>
-                    </div>
-                    <div class="text-right">
-                        <span class="text-2xs text-ink-faint block font-medium">Subtotal</span>
-                        <span class="text-sm font-bold text-ink tabular-nums whitespace-nowrap" 
-                              x-text="galonSubtotalFormatted"></span>
-                    </div>
+                <div>
+                    <h2 id="galon-title" class="text-2xl font-extrabold text-ink leading-tight">Air habis?</h2>
+                    <p class="mt-1.5 text-sm font-semibold text-ink" x-text="selectedGalonName">{{ $lastGalonItem->name ?? 'Galon' }}</p>
+                    <p class="text-xs text-ink-soft">
+                        <span class="tabular-nums" x-text="'Rp ' + selectedGalonPrice.toLocaleString('id-ID')">Rp {{ number_format($lastGalonItem->price ?? 0, 0, ',', '.') }}</span> per galon, dipasangkan ke dispenser.
+                        <button type="button" @click="changeGalonSheet = true" class="font-semibold text-brand underline underline-offset-2 py-1.5 -my-1.5">Ganti merek</button>
+                    </p>
                 </div>
 
-                <!-- Kontrol Jumlah & Tombol Pesan -->
-                <div class="flex items-center justify-between gap-3 pt-1">
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs text-ink-soft font-medium">Jumlah:</span>
-                        <x-qty-stepper model="galonQty" :min="1" :max="5" />
-                    </div>
-
-                    <button type="submit" 
-                            class="min-h-[44px] px-5 py-2.5 bg-brand hover:bg-brand-deep text-surface rounded-xl text-xs font-semibold transition-colors flex items-center justify-center">
-                        Pesan
+                <div class="mt-auto flex flex-wrap items-center gap-3">
+                    <x-qty-stepper model="galonQty" :min="1" :max="5" />
+                    <button type="submit" class="flex-1 min-w-[8rem] min-h-[46px] px-4 rounded bg-brand hover:bg-brand-deep text-white text-sm font-bold whitespace-nowrap">
+                        Pesan <span class="tabular-nums" x-text="galonSubtotalFormatted"></span>
                     </button>
                 </div>
             </form>
-        </div>
+        </section>
+
+        @if($activeBill)
+            @include('penghuni.partials.kuitansi', ['bill' => $activeBill])
+        @endif
     </div>
 
-    <!-- ============================================================== -->
-    <!-- ELEMEN D: INFO KAMAR & FASILITAS (DOM 4, Desktop Kanan)       -->
-    <!-- ============================================================== -->
-    <div class="lg:col-start-2 lg:row-start-2">
-        <div class="bg-surface rounded-xl border border-line p-4 sm:p-5 text-ink shadow-xs space-y-3">
-            <span class="text-2xs font-bold text-ink-faint uppercase tracking-wider">Informasi Hunian</span>
+    <!-- 4. Foto menu kios yang siap dipesan -->
+    @if($menuItems->isNotEmpty())
+        <section aria-labelledby="kios-title">
+            <div class="flex items-baseline justify-between gap-3 mb-3">
+                <h2 id="kios-title" class="section-title text-2xl text-ink">Dari kios hari ini</h2>
+                <a href="{{ route('penghuni.katalog') }}" class="text-sm font-semibold text-brand underline underline-offset-4">Semua menu</a>
+            </div>
+            <ul class="flex gap-3 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-3 lg:grid-cols-6" role="list">
+                @foreach($menuItems as $item)
+                    <li class="w-36 shrink-0 sm:w-auto">
+                        <a href="{{ route('penghuni.katalog', ['category' => $item->category]) }}" class="group block">
+                            <img src="{{ $item->image_url }}" alt="" width="200" height="200" loading="lazy" class="w-full aspect-square object-cover rounded-lg bg-line">
+                            <span class="mt-2 block text-sm font-semibold text-ink leading-snug group-hover:text-brand group-hover:underline underline-offset-2">{{ $item->name }}</span>
+                            <span class="block text-sm text-ink-soft tabular-nums">{{ $item->formatted_price }}</span>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 
-            @if($room)
-                <img src="{{ $room->image_url }}" alt="Foto {{ $room->room_number }}" loading="lazy" class="w-full aspect-[16/9] object-cover rounded-lg border border-line bg-canvas">
-            @endif
-            
-            <!-- Satu Baris Info Kamar -->
-            <div class="text-xs text-ink font-medium leading-relaxed">
-                <span class="font-bold text-ink">{{ $room ? $room->room_number : 'Kamar' }}</span>
-                <span class="text-ink-faint mx-1.5">&bull;</span>
-                <span>{{ $room ? $room->type : 'Standar' }}</span>
-                @if($tenantProfile && $tenantProfile->start_date)
-                    <span class="text-ink-faint mx-1.5">&bull;</span>
-                    <span>Menghuni sejak {{ \Carbon\Carbon::parse($tenantProfile->start_date)->translatedFormat('d M Y') }}</span>
+    <!-- 5. Kamar -->
+    @if($room)
+        <section aria-labelledby="kamar-title" class="grid sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-5 sm:gap-8 items-center">
+            <figure>
+            <img src="{{ $room->image_url }}" alt="{{ $room->image ? 'Foto kamar' : 'Foto contoh kamar' }} tipe {{ $room->type }}" loading="lazy" class="w-full aspect-[3/2] object-cover rounded-lg bg-line">
+            @unless($room->image)<figcaption class="mt-1.5 text-xs text-ink-soft">Foto contoh. Pengelola dapat menggantinya dengan foto kamar ini.</figcaption>@endunless
+            </figure>
+            <div>
+                <h2 id="kamar-title" class="section-title text-2xl text-ink">{{ $room->room_number }}</h2>
+                <p class="mt-1 text-sm text-ink-soft">
+                    {{ $room->type }}@if($tenantProfile?->start_date), Anda tinggal di sini sejak {{ \Carbon\Carbon::parse($tenantProfile->start_date)->translatedFormat('d F Y') }}@endif.
+                </p>
+                @if($room->facilities)
+                    <ul class="mt-4 grid grid-cols-2 gap-x-6 text-sm text-ink" aria-label="Fasilitas kamar">
+                        @foreach(explode(',', $room->facilities) as $facility)
+                            <li class="border-t border-line py-2">{{ trim($facility) }}</li>
+                        @endforeach
+                    </ul>
                 @endif
             </div>
-
-            <!-- Bagian Lipat Fasilitas Kamar -->
-            @if($room && $room->facilities)
-                <div class="pt-2 border-t border-line">
-                    <button type="button" 
-                            @click="roomFacilitiesOpen = !roomFacilitiesOpen" 
-                            class="min-h-[44px] w-full flex items-center justify-between text-xs font-semibold text-ink-soft hover:text-ink transition-colors">
-                        <span>Lihat fasilitas kamar</span>
-                        <svg class="w-4 h-4 text-ink-faint transition-transform duration-200 motion-reduce:transition-none" 
-                             :class="roomFacilitiesOpen ? 'rotate-180' : ''" 
-                             fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                        </svg>
-                    </button>
-
-                    <div x-show="roomFacilitiesOpen" 
-                         x-cloak 
-                         x-collapse
-                         class="pt-2">
-                        <ul class="divide-y divide-line text-xs text-ink-soft">
-                            @foreach(explode(',', $room->facilities) as $facility)
-                                <li class="py-1.5 flex items-center gap-2">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-ink-faint"></span>
-                                    <span>{{ trim($facility) }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                </div>
-            @endif
-        </div>
-    </div>
+        </section>
+    @endif
 
     <!-- ============================================================== -->
     <!-- BOTTOM SHEET: PILIH MEREK GALON LAIN                          -->
@@ -354,6 +152,7 @@
                             selectedGalonId = {{ $galon->id }};
                             selectedGalonName = '{{ addslashes($galon->name) }}';
                             selectedGalonPrice = {{ $galon->price }};
+                            selectedGalonImage = '{{ $galon->image_url }}';
                             changeGalonSheet = false;
                         "
                         :class="selectedGalonId === {{ $galon->id }} ? 'border-brand bg-brand-wash' : 'border-line hover:border-ink-faint bg-surface'"

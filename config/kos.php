@@ -50,6 +50,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Verifikasi bukti bayar otomatis
+    |--------------------------------------------------------------------------
+    | Foto bukti dibaca di server ini (tanpa layanan luar), lalu dicocokkan dengan
+    | tagihan. Bila semua cocok, tagihan langsung Lunas. Bila tidak, pengelola yang
+    | memeriksa. KOS_AUTO_VERIFY=false mengembalikan semuanya ke pemeriksaan manual.
+    */
+    'auto_verify' => [
+        'enabled' => (bool) env('KOS_AUTO_VERIFY', true),
+        // Transfer paling awal yang diterima, dihitung mundur dari tanggal jatuh tempo.
+        'days_before_due' => (int) env('KOS_AUTO_VERIFY_DAYS', 31),
+        // Pembayaran tunai tidak punya bukti bank, jadi selalu diperiksa pengelola.
+        'manual_methods' => ['Tunai / Cash'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Prediksi stok (Python)
     |--------------------------------------------------------------------------
     | Isi PYTHON_BIN dengan path/perintah Python yang memiliki pandas,

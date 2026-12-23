@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('page_title', 'Tagihan')
-@section('page_subtitle', 'Periksa bukti transfer, pantau jatuh tempo, dan terbitkan tagihan bulanan')
+@section('page_subtitle', 'Bukti yang cocok lunas otomatis. Yang tidak cocok, Anda putuskan di sini.')
 
 @section('content')
 <div class="space-y-6" @if(request()->boolean('baru')) x-init="$nextTick(() => { generateModalOpen = true })" @endif x-data="{
@@ -9,7 +9,9 @@
     proofModalOpen: false, 
     proofImageUrl: '',
     proofTitle: '',
-    viewProof(url, title) {
+    proofChecks: [],
+    viewProof(url, title, checks = []) {
+        this.proofChecks = checks;
         this.proofImageUrl = url;
         this.proofTitle = title;
         this.proofModalOpen = true;
@@ -17,81 +19,19 @@
 }">
 
     <!-- Stats Bar -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <!-- Lunas -->
-        <div class="bg-surface p-4 sm:p-5 rounded-2xl border border-line shadow-xs flex items-center justify-between gap-2">
-            <div>
-                <p class="text-2xs sm:text-xs font-semibold text-ink-soft uppercase tracking-wider">Total Lunas Terkumpul</p>
-                <div class="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-extrabold text-done tabular-nums">
-                    Rp {{ number_format($stats['lunas_sum'], 0, ',', '.') }}
-                </div>
-                <p class="text-2xs text-ink-faint mt-1">Periode {{ is_numeric($monthFilter) ? \Carbon\Carbon::create(null, (int) $monthFilter)->translatedFormat('F') : 'Semua bulan' }} {{ is_numeric($yearFilter) ? $yearFilter : 'Semua tahun' }}</p>
-            </div>
-            <div class="hidden sm:flex w-12 h-12 rounded-xl bg-done-wash border border-done/20 text-done items-center justify-center flex-shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </div>
-        </div>
-
-        <!-- Tertunda / Menunggak -->
-        <div class="bg-surface p-4 sm:p-5 rounded-2xl border border-line shadow-xs flex items-center justify-between gap-2">
-            <div>
-                <p class="text-2xs sm:text-xs font-semibold text-ink-soft uppercase tracking-wider">Tertunda / Menunggak</p>
-                <div class="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-extrabold text-alert tabular-nums">
-                    Rp {{ number_format($stats['menunggu_sum'], 0, ',', '.') }}
-                </div>
-                @if($stats['arrears_other_sum'] > 0)
-                    <p class="text-2xs text-ink-faint mt-1">
-                        Periode ini Rp {{ number_format($stats['period_open_sum'], 0, ',', '.') }}
-                        + tunggakan bulan lain <span class="font-semibold text-alert">Rp {{ number_format($stats['arrears_other_sum'], 0, ',', '.') }}</span>
-                    </p>
-                @else
-                    <p class="text-2xs text-ink-faint mt-1">Belum terlunasi</p>
-                @endif
-            </div>
-            <div class="hidden sm:flex w-12 h-12 rounded-xl bg-alert-wash border border-alert/20 text-alert items-center justify-center flex-shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                </svg>
-            </div>
-        </div>
-
-        <!-- Butuh Verifikasi Bukti -->
-        <div class="bg-surface p-4 sm:p-5 rounded-2xl border border-line shadow-xs flex items-center justify-between gap-2">
-            <div>
-                <p class="text-2xs sm:text-xs font-semibold text-ink-soft uppercase tracking-wider">Verifikasi Bukti</p>
-                <div class="mt-1.5 sm:mt-2 flex items-baseline space-x-2">
-                    <span class="text-lg sm:text-2xl font-extrabold text-ink tabular-nums">{{ $stats['need_verify'] }}</span>
-                    <span class="text-xs font-semibold text-brand bg-brand-wash px-2 py-0.5 rounded-full border border-brand/20">
-                        Bukti Masuk
-                    </span>
-                </div>
-                <p class="text-2xs text-ink-faint mt-1">Menunggu validasi pengelola</p>
-            </div>
-            <div class="hidden sm:flex w-12 h-12 rounded-xl bg-brand-wash border border-brand/20 text-brand items-center justify-center flex-shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                </svg>
-            </div>
-        </div>
-
-        <!-- Total Lembar Tagihan -->
-        <div class="bg-surface p-4 sm:p-5 rounded-2xl border border-line shadow-xs flex items-center justify-between gap-2">
-            <div>
-                <p class="text-2xs sm:text-xs font-semibold text-ink-soft uppercase tracking-wider">Total Lembar Tagihan</p>
-                <div class="mt-1.5 sm:mt-2 text-lg sm:text-2xl font-extrabold text-ink tabular-nums">
-                    {{ $stats['total_bills'] }}
-                </div>
-                <p class="text-2xs text-ink-faint mt-1">{{ $stats['total_bills'] > 0 ? 'Pada periode ini' : 'Belum diterbitkan untuk periode ini' }}</p>
-            </div>
-            <div class="hidden sm:flex w-12 h-12 rounded-xl bg-canvas border border-line text-ink items-center justify-center flex-shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                </svg>
-            </div>
-        </div>
-    </div>
+    @php $rupiah = fn ($v) => 'Rp ' . number_format($v, 0, ',', '.'); @endphp
+    <dl class="angka-baris">
+        <x-angka label="Total Lunas Terkumpul" :value="$rupiah($stats['lunas_sum'])" tone="text-done">
+            {{ is_numeric($monthFilter) ? \Carbon\Carbon::create(null, (int) $monthFilter)->translatedFormat('F') : 'Semua bulan' }} {{ is_numeric($yearFilter) ? $yearFilter : '' }}
+        </x-angka>
+        <x-angka label="Tertunda / Menunggak" :value="$rupiah($stats['menunggu_sum'])" tone="text-alert">
+            @if($stats['arrears_other_sum'] > 0){{ $rupiah($stats['arrears_other_sum']) }} dari bulan lain @else Belum terlunasi @endif
+        </x-angka>
+        <x-angka label="Bukti Perlu Diperiksa" :value="$stats['need_verify']">
+            @if($stats['need_verify'] > 0)<a href="{{ route('pengelola.tagihan.index', ['month' => 'semua', 'year' => 'semua', 'status' => 'periksa']) }}" class="font-semibold text-brand underline underline-offset-2">Periksa sekarang</a>@else Yang cocok lunas otomatis @endif
+        </x-angka>
+        <x-angka label="Lembar Tagihan" :value="$stats['total_bills']">{{ $stats['total_bills'] > 0 ? 'Pada periode ini' : 'Belum diterbitkan' }}</x-angka>
+    </dl>
 
     <!-- Peringatan tunggakan lintas periode -->
     @if($stats['overdue_count'] > 0 && $statusFilter !== 'jatuh_tempo')
@@ -150,6 +90,7 @@
                     <option value="menunggu" {{ $statusFilter === 'menunggu' ? 'selected' : '' }}>Menunggu Bayar</option>
                     <option value="lunas" {{ $statusFilter === 'lunas' ? 'selected' : '' }}>Lunas Terverifikasi</option>
                     <option value="menunggak" {{ $statusFilter === 'menunggak' ? 'selected' : '' }}>Menunggak</option>
+                    <option value="periksa" {{ $statusFilter === 'periksa' ? 'selected' : '' }}>Bukti perlu diperiksa</option>
                     <option value="jatuh_tempo" {{ $statusFilter === 'jatuh_tempo' ? 'selected' : '' }}>Lewat jatuh tempo</option>
                 </select>
             </div>
@@ -173,7 +114,7 @@
         <!-- Button: Terbitkan Tagihan Massal -->
         <button type="button" 
                 @click="generateModalOpen = true" 
-                class="inline-flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-deep text-surface text-xs font-bold shadow-xs transition-colors">
+                class="inline-flex items-center justify-center space-x-2 whitespace-nowrap shrink-0 px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-deep text-surface text-xs font-bold shadow-xs transition-colors">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
@@ -186,7 +127,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs table-stack">
                 <thead>
-                    <tr class="bg-canvas border-b border-line text-ink-soft uppercase tracking-wider font-semibold">
+                    <tr class="bg-canvas border-b border-line text-ink-soft font-semibold">
                         <th class="py-3.5 px-4 sm:px-6">Tagihan & Kamar</th>
                         <th class="py-3.5 px-4">Penghuni</th>
                         <th class="py-3.5 px-4">Nominal</th>
@@ -203,16 +144,9 @@
                         <tr class="hover:bg-canvas transition-colors">
                             <!-- Tagihan & Kamar -->
                             <td class="py-4 px-4 sm:px-6" data-primary>
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-9 h-9 rounded-xl bg-canvas text-ink font-bold flex items-center justify-center text-xs flex-shrink-0">
-                                        {{ $bill->room ? str_replace('Kamar ', '', $bill->room->room_number) : '??' }}
-                                    </div>
-                                    <div>
-                                        <p class="font-bold text-ink leading-tight">{{ $bill->room->room_number ?? '-' }}</p>
-                                        <p class="text-ink-soft font-mono text-2xs mt-0.5">{{ $bill->bill_code }}</p>
-                                        <span class="text-2xs text-ink-faint block mt-0.5">Bulan {{ $bill->period_label }}</span>
-                                    </div>
-                                </div>
+                                <x-key-tag :room="$bill->room->room_number ?? '?'" class="text-base" />
+                                <p class="mt-1.5 text-sm font-semibold text-ink whitespace-nowrap">{{ $bill->period_label }}</p>
+                                <p class="text-ink-soft text-2xs whitespace-nowrap">{{ $bill->bill_code }}</p>
                             </td>
 
                             <!-- Penghuni -->
@@ -230,7 +164,7 @@
                                 <div class="text-sm font-extrabold text-ink tabular-nums">
                                     {{ $bill->formatted_amount }}
                                 </div>
-                                <span class="text-2xs text-ink-faint">Sewa 1 Bulan Penuh</span>
+                                
                             </div></td>
 
                             <!-- Jatuh Tempo -->
@@ -239,7 +173,7 @@
                                     $isPastDue = \Carbon\Carbon::parse($bill->due_date)->isPast() && $bill->status !== 'lunas';
                                 @endphp
                                 <div class="font-medium {{ $isPastDue ? 'text-alert font-bold' : 'text-ink' }}">
-                                    {{ \Carbon\Carbon::parse($bill->due_date)->format('d M Y') }}
+                                    {{ \Carbon\Carbon::parse($bill->due_date)->translatedFormat('d M Y') }}
                                 </div>
                                 @if($isPastDue)
                                     <span class="text-2xs text-alert font-semibold">Lewat Jatuh Tempo</span>
@@ -249,12 +183,12 @@
                             <!-- Status & Bukti Transfer -->
                             <td class="py-4 px-4" data-label="Status"><div class="cell-value">
                                 <div class="space-y-1.5">
-                                    <x-status-badge :status="$bill->status" :label="$badge['label']" />
+                                    <x-status-badge :status="$bill->effective_status" :label="$badge['label']" />
 
                                     <!-- Bukti Upload -->
                                     @if($bill->payment_proof)
                                         <button type="button" 
-                                                @click="viewProof('{{ route('tagihan.proof', $bill) }}', 'Bukti Pembayaran {{ $bill->bill_code }}')" 
+                                                @click="viewProof('{{ route('tagihan.proof', $bill) }}', 'Bukti Pembayaran {{ $bill->bill_code }}', @js($bill->proof_checks))" 
                                                 class="inline-flex items-center space-x-1 text-2xs font-bold text-brand bg-brand-wash hover:bg-brand-wash/80 px-2 py-0.5 rounded border border-brand/20 transition-colors">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -262,6 +196,10 @@
                                             </svg>
                                             <span>Lihat Bukti Struk</span>
                                         </button>
+                                        @php $failedChecks = collect($bill->proof_checks)->where('ok', false); @endphp
+                                        @if($bill->status !== 'lunas' && $failedChecks->isNotEmpty())
+                                            <span class="block text-2xs font-semibold text-alert max-w-56 whitespace-normal">{{ $failedChecks->first()['detail'] }}{{ $failedChecks->count() > 1 ? ' (+' . ($failedChecks->count() - 1) . ' lagi)' : '' }}</span>
+                                        @endif
                                     @elseif($bill->status === 'lunas')
                                         <span class="text-2xs text-ink-faint block">Diverifikasi Tunai / Bank</span>
                                     @else
@@ -318,8 +256,15 @@
                                             Terverifikasi Lunas
                                         </span>
                                         <span class="text-2xs text-ink-faint block mt-0.5">
-                                            {{ $bill->confirmer->name ?? 'Pengelola' }} ({{ $bill->payment_date ? \Carbon\Carbon::parse($bill->payment_date)->format('d/m/Y') : '' }})
+                                            {{ $bill->auto_verified ? 'Otomatis oleh sistem' : ($bill->confirmer->name ?? 'Pengelola') }} ({{ $bill->payment_date ? \Carbon\Carbon::parse($bill->payment_date)->format('d/m/Y') : '' }})
                                         </span>
+                                        @if($bill->auto_verified)
+                                            <form action="{{ route('pengelola.tagihan.revoke', $bill->id) }}" method="POST" class="mt-1"
+                                                  onsubmit="return confirm(@js('Batalkan pelunasan ' . $bill->bill_code . '? Lakukan ini bila uangnya tidak ada di mutasi rekening.'));">
+                                                @csrf
+                                                <button type="submit" class="text-2xs font-semibold text-alert underline underline-offset-2">Uang tidak masuk? Batalkan</button>
+                                            </form>
+                                        @endif
                                     </div>
                                 @endif
                             </td>
@@ -348,7 +293,7 @@
          class="fixed inset-0 z-50 overflow-y-auto" 
          role="dialog" 
          aria-modal="true">
-        <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" @click="generateModalOpen = false"></div>
+        <div class="fixed inset-0 bg-ink/50 transition-opacity" @click="generateModalOpen = false"></div>
 
         <div class="min-h-full flex items-center justify-center p-4">
             <div x-show="generateModalOpen" 
@@ -430,7 +375,7 @@
          class="fixed inset-0 z-50 overflow-y-auto" 
          role="dialog" 
          aria-modal="true">
-        <div class="fixed inset-0 bg-ink/50 backdrop-blur-sm transition-opacity" @click="proofModalOpen = false"></div>
+        <div class="fixed inset-0 bg-ink/50 transition-opacity" @click="proofModalOpen = false"></div>
 
         <div class="min-h-full flex items-center justify-center p-4">
             <div x-show="proofModalOpen" 
@@ -449,6 +394,15 @@
                 <div class="mt-4 flex items-center justify-center bg-canvas rounded-xl overflow-hidden max-h-96">
                     <img :src="proofImageUrl || null" alt="Bukti Transfer" class="object-contain max-h-96 w-full">
                 </div>
+
+                <ul x-show="proofChecks.length" class="mt-4 divide-y divide-line border-y border-line text-xs" aria-label="Hasil pemeriksaan bukti">
+                    <template x-for="check in proofChecks" :key="check.key">
+                        <li class="flex justify-between gap-4 py-2">
+                            <span class="font-semibold text-ink"><span :class="check.ok ? 'text-done' : 'text-alert'" x-text="check.ok ? '✓' : '✕'"></span> <span x-text="check.label"></span></span>
+                            <span class="text-right" :class="check.ok ? 'text-ink-soft' : 'font-semibold text-alert'" x-text="check.detail"></span>
+                        </li>
+                    </template>
+                </ul>
 
                 <div class="mt-4 pt-3 border-t border-line flex justify-end">
                     <button type="button" @click="proofModalOpen = false" 

@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\RentBill;
 use App\Models\TenantProfile;
+use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -119,5 +120,81 @@ class RentBillService
 
             return true;
         });
+    }
+
+    /**
+     * Lunasi tagihan. Tanpa $by berarti lunas otomatis setelah bukti bayar lolos semua pemeriksaan.
+     * Mengembalikan false bila tagihan ternyata sudah lunas.
+     */
+    public function markPaid(RentBill $bill, ?User $by = null): bool
+    {
+        return DB::transaction(function () use ($bill, $by) {
+            $fresh = RentBill::whereKey($bill->id)->lockForUpdate()->firstOrFail();
+
+            if ($fresh->status === 'lunas') {
+                return false;
+            }
+
+            $verifier = $by ? $by->name : 'sistem (otomatis)';
+
+            $fresh->update([
+                'status'         => 'lunas',
+                'payment_date'   => $fresh->payment_date ?: now(),
+                'payment_method' => $fresh->payment_method ?: 'Transfer Bank / Tunai Terverifikasi',
+                'confirmed_by'   => $by?->id,
+                'auto_verified'  => $by === null,
+                'notes'          => $this->appendNote($fresh, "Lunas diverifikasi oleh {$verifier} pada " . now()->format('d/m/Y H:i')),
+            ]);
+
+            if ($fresh->tenantProfile?->user_id) {
+                $this->notifier->notify(
+                    $fresh->tenantProfile->user_id,
+                    'Pembayaran Sewa Terverifikasi Lunas!',
+                    "Tagihan sewa bulan {$fresh->period_label} ({$fresh->formatted_amount}) telah berhasil diverifikasi oleh {$verifier}.",
+                    'rent',
+                    route('penghuni.tagihan'),
+                );
+            }
+
+            return true;
+        });
+    }
+
+    /** Batalkan pelunasan otomatis. Pelunasan yang dikonfirmasi pengelola tidak dapat dibatalkan dari sini. */
+    public function revokeAutoPayment(RentBill $bill, User $by): bool
+    {
+        return DB::transaction(function () use ($bill, $by) {
+            $fresh = RentBill::whereKey($bill->id)->lockForUpdate()->firstOrFail();
+
+            if ($fresh->status !== 'lunas' || !$fresh->auto_verified) {
+                return false;
+            }
+
+            $fresh->update([
+                'status'        => $fresh->due_date->lt(today()) ? 'menunggak' : 'menunggu',
+                'auto_verified' => false,
+                // Tanpa tanda ini, bukti yang sama akan lolos lagi saat diunggah ulang.
+                'proof_check'   => ['held' => true] + ($fresh->proof_check ?? []),
+                'notes'         => $this->appendNote($fresh, "Pelunasan otomatis dibatalkan oleh {$by->name} pada " . now()->format('d/m/Y H:i')),
+            ]);
+
+            if ($fresh->tenantProfile?->user_id) {
+                $this->notifier->notify(
+                    $fresh->tenantProfile->user_id,
+                    'Pembayaran Perlu Diperiksa Ulang',
+                    "Pembayaran sewa bulan {$fresh->period_label} belum ditemukan di rekening kos. Pengelola akan memeriksanya secara manual.",
+                    'rent',
+                    route('penghuni.tagihan'),
+                );
+            }
+
+            return true;
+        });
+    }
+
+    /** Catatan lama dipertahankan, jejak baru ditambahkan di belakangnya. */
+    private function appendNote(RentBill $bill, string $note): string
+    {
+        return trim(($bill->notes ? $bill->notes . ' • ' : '') . $note);
     }
 }

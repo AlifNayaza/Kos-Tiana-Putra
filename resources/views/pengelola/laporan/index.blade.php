@@ -41,38 +41,12 @@
     </div>
 
     <!-- Revenue Summary Cards Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <!-- Card 1: Grand Total Revenue -->
-        <div class="bg-surface p-5 rounded-2xl border border-line shadow-xs flex flex-col justify-between">
-            <span class="text-xs font-semibold text-ink-soft uppercase tracking-wider">Total Pendapatan Bersih</span>
-            <div class="mt-2 text-2xl font-extrabold text-brand tabular-nums">
-                Rp {{ number_format($grandTotalRevenue, 0, ',', '.') }}
-            </div>
-            <p class="text-2xs text-ink-faint mt-1">Gabungan sewa kamar lunas + omzet kios</p>
-        </div>
-
-        <!-- Card 2: Sewa Kamar Terkumpul -->
-        <div class="bg-surface p-5 rounded-2xl border border-line shadow-xs flex flex-col justify-between">
-            <span class="text-xs font-semibold text-ink-soft uppercase tracking-wider">Pemasukan Sewa Kamar</span>
-            <div class="mt-2 text-2xl font-extrabold text-done tabular-nums">
-                Rp {{ number_format($totalRentPaid, 0, ',', '.') }}
-            </div>
-            <p class="text-2xs text-ink-faint mt-1">
-                Tertunda: <strong class="text-alert tabular-nums">Rp {{ number_format($totalRentPending, 0, ',', '.') }}</strong>
-            </p>
-        </div>
-
-        <!-- Card 3: Penjualan Kios & Galon -->
-        <div class="bg-surface p-5 rounded-2xl border border-line shadow-xs flex flex-col justify-between">
-            <span class="text-xs font-semibold text-ink-soft uppercase tracking-wider">Omzet Kios & Galon</span>
-            <div class="mt-2 text-2xl font-extrabold text-ochre-ink tabular-nums">
-                Rp {{ number_format($totalServiceSales, 0, ',', '.') }}
-            </div>
-            <p class="text-2xs text-ink-faint mt-1">
-                Dari <strong class="text-ink tabular-nums">{{ $totalOrdersCount }}</strong> pesanan selesai
-            </p>
-        </div>
-    </div>
+    @php $rupiah = fn ($v) => 'Rp ' . number_format($v, 0, ',', '.'); @endphp
+    <dl class="angka-baris">
+        <x-angka label="Total Pendapatan" :value="$rupiah($grandTotalRevenue)">Sewa lunas ditambah omzet kios</x-angka>
+        <x-angka label="Pemasukan Sewa Kamar" :value="$rupiah($totalRentPaid)">Tertunda <strong class="text-alert tabular-nums">{{ $rupiah($totalRentPending) }}</strong></x-angka>
+        <x-angka label="Omzet Kios & Galon" :value="$rupiah($totalServiceSales)">Dari <strong class="text-ink tabular-nums">{{ $totalOrdersCount }}</strong> pesanan selesai</x-angka>
+    </dl>
 
     <!-- Grafik Tren Penjualan Harian Layanan Kamar (Chart.js) -->
     <div class="bg-surface rounded-2xl border border-line shadow-xs p-6">
@@ -81,9 +55,6 @@
                 <h3 class="font-bold text-sm text-ink">Tren Omzet Harian Layanan Kios & Galon</h3>
                 <p class="text-xs text-ink-soft">Pergerakan transaksi harian bulan {{ \Carbon\Carbon::create(null, $selectedMonth)->translatedFormat('F') }} {{ $selectedYear }}</p>
             </div>
-            <span class="text-xs font-bold text-brand bg-brand-wash px-2.5 py-1 rounded-lg border border-brand/20">
-                Layanan Antar Kamar
-            </span>
         </div>
 
         <div class="mt-4 relative h-72 w-full">
@@ -117,15 +88,15 @@
                 <div>
                     <div class="flex items-center justify-between text-xs mb-1.5">
                         <span class="font-bold text-ink flex items-center">
-                            <span class="w-2.5 h-2.5 rounded-full bg-brand mr-2"></span>
+                            <span class="w-3 h-3 bg-brand mr-2"></span>
                             Galon Air
                         </span>
                         <span class="font-extrabold text-ink tabular-nums">
                             Rp {{ number_format($galonSales, 0, ',', '.') }} ({{ $galonPct }}%)
                         </span>
                     </div>
-                    <div class="w-full bg-canvas rounded-full h-2">
-                        <div class="bg-brand h-2 rounded-full" style="width: {{ $galonPct }}%"></div>
+                    <div class="w-full bg-canvas h-2.5">
+                        <div class="bg-brand h-2.5" style="width: {{ $galonPct }}%"></div>
                     </div>
                 </div>
 
@@ -133,15 +104,15 @@
                 <div>
                     <div class="flex items-center justify-between text-xs mb-1.5">
                         <span class="font-bold text-ink flex items-center">
-                            <span class="w-2.5 h-2.5 rounded-full bg-ochre mr-2"></span>
+                            <span class="w-3 h-3 bg-ochre mr-2"></span>
                             Makanan & Mie
                         </span>
                         <span class="font-extrabold text-ink tabular-nums">
                             Rp {{ number_format($foodSales, 0, ',', '.') }} ({{ $foodPct }}%)
                         </span>
                     </div>
-                    <div class="w-full bg-canvas rounded-full h-2">
-                        <div class="bg-ochre h-2 rounded-full" style="width: {{ $foodPct }}%"></div>
+                    <div class="w-full bg-canvas h-2.5">
+                        <div class="bg-ochre h-2.5" style="width: {{ $foodPct }}%"></div>
                     </div>
                 </div>
 
@@ -149,15 +120,15 @@
                 <div>
                     <div class="flex items-center justify-between text-xs mb-1.5">
                         <span class="font-bold text-ink flex items-center">
-                            <span class="w-2.5 h-2.5 rounded-full bg-brand-deep mr-2"></span>
+                            <span class="w-3 h-3 bg-process mr-2"></span>
                             Kopi & Minuman
                         </span>
                         <span class="font-extrabold text-ink tabular-nums">
                             Rp {{ number_format($drinkSales, 0, ',', '.') }} ({{ max($drinkPct, 0) }}%)
                         </span>
                     </div>
-                    <div class="w-full bg-canvas rounded-full h-2">
-                        <div class="bg-brand-deep h-2 rounded-full" style="width: {{ max($drinkPct, 0) }}%"></div>
+                    <div class="w-full bg-canvas h-2.5">
+                        <div class="bg-process h-2.5" style="width: {{ max($drinkPct, 0) }}%"></div>
                     </div>
                 </div>
             </div>
@@ -170,15 +141,12 @@
                     <h3 class="font-bold text-sm text-ink">5 Item Menu Paling Laris</h3>
                     <p class="text-xs text-ink-soft">Berdasarkan total kuantitas porsi/unit yang terjual</p>
                 </div>
-                <span class="text-xs font-semibold text-brand bg-brand-wash px-2 py-0.5 rounded-md border border-brand/20">
-                    Top Sellers
-                </span>
             </div>
 
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-xs table-stack">
                     <thead>
-                        <tr class="bg-canvas border-b border-line text-ink-soft uppercase tracking-wider font-semibold">
+                        <tr class="bg-canvas border-b border-line text-ink-soft font-semibold">
                             <th class="py-3 px-4 sm:px-6">Peringkat</th>
                             <th class="py-3 px-4">Nama Item</th>
                             <th class="py-3 px-4 text-center">Terjual</th>
@@ -189,7 +157,7 @@
                         @forelse($topItems as $index => $item)
                             <tr class="hover:bg-canvas transition-colors">
                                 <td class="py-3 px-4 sm:px-6" data-label="Peringkat"><div class="cell-value">
-                                    <span class="w-6 h-6 rounded-full inline-flex items-center justify-center font-bold text-xs {{ $index === 0 ? 'bg-ochre-wash text-ochre' : 'bg-canvas text-ink-soft border border-line' }}">
+                                    <span class="w-6 h-6 rounded-full inline-flex items-center justify-center font-bold text-xs {{ $index === 0 ? 'bg-ochre text-ink' : 'bg-canvas text-ink-soft border border-line' }}">
                                         {{ $index + 1 }}
                                     </span>
                                 </div></td>
@@ -228,7 +196,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!ctx) return;
 
     const labels = {!! json_encode($dailyLabels) !!};
-    const data = {!! json_encode($dailyServiceSales) !!};
+    // Hari yang belum tiba dikosongkan, bukan digambar sebagai omzet nol
+    const data = {!! json_encode($dailyServiceSales) !!}{!! (int) $selectedYear === now()->year && (int) $selectedMonth === now()->month ? '.map((v, i) => i < ' . now()->day . ' ? v : null)' : '' !!};
 
     whenChartVisible(ctx, function () {
     new Chart(ctx, {
@@ -238,14 +207,14 @@ document.addEventListener('DOMContentLoaded', function () {
             datasets: [{
                 label: 'Omzet Harian (Rp)',
                 data: data,
-                borderColor: '#006059',
-                backgroundColor: 'rgba(0, 96, 89, 0.08)',
+                borderColor: '#17409b',
+                backgroundColor: 'rgba(23, 64, 155, 0.08)',
                 borderWidth: 2.5,
                 fill: true,
-                tension: 0.35,
+                tension: 0,
                 pointRadius: 3,
                 pointHoverRadius: 5,
-                pointBackgroundColor: '#006059'
+                pointBackgroundColor: '#17409b'
             }]
         },
         options: {
@@ -276,21 +245,21 @@ document.addEventListener('DOMContentLoaded', function () {
                             family: "'Plus Jakarta Sans', sans-serif",
                             size: 11
                         },
-                        color: '#55645f'
+                        color: '#434f66'
                     }
                 },
                 y: {
                     beginAtZero: true,
                     suggestedMax: 10000,
                     grid: {
-                        color: '#dbe1dc'
+                        color: '#ccd5e1'
                     },
                     ticks: {
                         font: {
                             family: "'Plus Jakarta Sans', sans-serif",
                             size: 11
                         },
-                        color: '#55645f',
+                        color: '#434f66',
                         precision: 0,
                         callback: function (value) {
                             if (value >= 1000) {

@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Penghuni;
 use App\Http\Controllers\Controller;
 use App\Models\RentBill;
 use App\Services\NotificationService;
+use App\Services\PaymentProofVerifier;
+use App\Services\ProofReader;
+use App\Services\RentBillService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
@@ -16,8 +18,12 @@ class RentBillController extends Controller
 {
     public const PAYMENT_METHODS = ['Transfer BCA', 'QRIS', 'Tunai / Cash', 'Transfer Bank Lain'];
 
-    public function __construct(private NotificationService $notifier)
-    {
+    public function __construct(
+        private NotificationService $notifier,
+        private RentBillService $bills,
+        private ProofReader $reader,
+        private PaymentProofVerifier $verifier,
+    ) {
     }
 
     /**
@@ -67,7 +73,8 @@ class RentBillController extends Controller
     }
 
     /**
-     * Unggah bukti transfer sewa kamar untuk konfirmasi manual pengelola (FR-05).
+     * Unggah bukti bayar sewa (FR-05). Bukti diperiksa otomatis; bila semua cocok, tagihan langsung lunas.
+     * Bila ada yang tidak cocok, pengelola memeriksanya secara manual.
      * File disimpan di disk privat dan hanya dapat dilihat lewat route yang diotorisasi.
      */
     public function uploadProof(Request $request, $id)
@@ -104,21 +111,36 @@ class RentBillController extends Controller
         $filePath = $file->storeAs($dir, $fileName, $disk);
 
         $oldProof = $bill->payment_proof;
+        $verdict = $this->checkProof($bill, $request->input('payment_method'), Storage::disk($disk)->path($filePath));
 
-        DB::transaction(function () use ($bill, $request, $filePath) {
-            $bill->update([
-                'payment_method' => $request->input('payment_method'),
-                'payment_proof'  => $filePath,
-                'payment_date'   => now(),
-                'notes'          => $request->input('notes') ?: 'Bukti pembayaran diunggah oleh penghuni.',
-            ]);
-        });
+        $bill->update([
+            'payment_method'  => $request->input('payment_method'),
+            'payment_proof'   => $filePath,
+            'proof_hash'      => $verdict['hash'],
+            'proof_reference' => $verdict['reference'],
+            'proof_check'     => $verdict['record'],
+            'payment_date'    => now(),
+            'notes'           => $request->input('notes') ?: 'Bukti pembayaran diunggah oleh penghuni.',
+        ]);
 
         // Hapus berkas lama agar tidak menumpuk (cek disk privat maupun disk publik lama).
         if ($oldProof && $oldProof !== $filePath) {
             foreach (array_unique([$disk, 'public']) as $d) {
                 Storage::disk($d)->delete($oldProof);
             }
+        }
+
+        if ($verdict['passed'] && $this->bills->markPaid($bill)) {
+            $this->notifier->notifyRole(
+                'pengelola',
+                "Sewa {$tenantProfile->room?->room_number} lunas otomatis",
+                "Bukti {$bill->period_label} ({$bill->formatted_amount}) cocok, ref. {$bill->proof_reference}. Pastikan uangnya ada di mutasi rekening.",
+                'rent',
+                route('pengelola.tagihan.index', ['month' => $bill->month, 'year' => $bill->year]),
+            );
+
+            return redirect()->route('penghuni.tagihan')
+                ->with('success', "Pembayaran sewa {$bill->period_label} cocok dengan tagihan. Status Anda sudah Lunas.");
         }
 
         $roomNumber = $tenantProfile->room ? $tenantProfile->room->room_number : 'Penghuni';
@@ -140,6 +162,31 @@ class RentBillController extends Controller
         );
 
         return redirect()->route('penghuni.tagihan')
-            ->with('success', "Bukti pembayaran sewa bulan {$bill->period_label} berhasil diunggah! Pengelola akan segera memeriksa dan mengonfirmasi.");
+            ->with('success', "Bukti pembayaran sewa bulan {$bill->period_label} sudah terkirim. Pengelola akan memeriksanya.");
+    }
+
+    /**
+     * Baca foto bukti dan cocokkan dengan tagihan. Bukti tunai, tagihan yang pelunasan otomatisnya pernah
+     * dibatalkan, dan fitur yang dimatikan tidak dibaca: semuanya langsung ke pengelola.
+     *
+     * @return array{passed: bool, hash: string, reference: ?string, record: ?array}
+     */
+    private function checkProof(RentBill $bill, string $method, string $path): array
+    {
+        $hash = hash_file('sha256', $path);
+        $held = (bool) ($bill->proof_check['held'] ?? false);
+
+        if ($held || !config('kos.auto_verify.enabled') || in_array($method, config('kos.auto_verify.manual_methods'), true)) {
+            return ['passed' => false, 'hash' => $hash, 'reference' => null, 'record' => $held ? ['held' => true] : null];
+        }
+
+        $verdict = $this->verifier->evaluate($bill, $this->reader->read($path), $hash);
+
+        return [
+            'passed'    => $verdict['passed'],
+            'hash'      => $hash,
+            'reference' => $verdict['reference'],
+            'record'    => ['checks' => $verdict['checks'], 'checked_at' => now()->toDateTimeString()],
+        ];
     }
 }

@@ -12,12 +12,6 @@
         default   => ['label' => 'Aman', 'class' => 'bg-done-wash text-done'],
     };
 
-    $accent = match($status) {
-        'habis'   => 'border-l-alert',
-        'menipis' => 'border-l-wait',
-        default   => 'border-l-transparent',
-    };
-
     $itemJson = [
         'id' => $item->id,
         'name' => $item->name,
@@ -30,7 +24,7 @@
 @endphp
 
 <div x-show="matches(@js($item->category), {{ $item->stock }}, {{ $item->minimum_stock }}, @js($item->name))"
-     class="p-3 sm:p-4 border-l-2 {{ $accent }} space-y-3 lg:bg-surface lg:rounded-2xl lg:border-y lg:border-r lg:border-y-line lg:border-r-line lg:shadow-xs lg:flex lg:flex-col lg:justify-between">
+     class="p-3 sm:p-4 space-y-3 lg:bg-surface lg:rounded-2xl lg:border lg:border-line lg:shadow-xs lg:flex lg:flex-col lg:justify-between">
 
     <!-- Info item -->
     <div class="flex items-start gap-3">

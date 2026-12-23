@@ -4,19 +4,15 @@ namespace App\Http\Controllers\Pengelola;
 
 use App\Http\Controllers\Controller;
 use App\Models\RentBill;
-use App\Services\NotificationService;
 use App\Services\RentBillService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class RentManagementController extends Controller
 {
-    public function __construct(
-        private RentBillService $bills,
-        private NotificationService $notifier,
-    ) {
+    public function __construct(private RentBillService $bills)
+    {
     }
 
     /**
@@ -45,6 +41,8 @@ class RentManagementController extends Controller
         if ($statusFilter === 'jatuh_tempo') {
             // Belum lunas dan sudah melewati jatuh tempo (definisi yang sama dengan peringatan di Ringkasan).
             $query->overdue();
+        } elseif ($statusFilter === 'periksa') {
+            $query->needsReview();
         } elseif ($statusFilter && $statusFilter !== 'semua') {
             $query->where('status', $statusFilter);
         }
@@ -76,7 +74,7 @@ class RentManagementController extends Controller
             'total_bills'  => (int) $period->total,
             'lunas_sum'    => (int) $period->lunas,
             'menunggu_sum' => (int) $period->open_amount,
-            'need_verify'  => RentBill::where('status', 'menunggu')->whereNotNull('payment_proof')->count(),
+            'need_verify'  => RentBill::needsReview()->count(),
         ];
 
         // Tunggakan lintas periode, agar tagihan bulan lalu yang belum lunas tidak "hilang" karena filter bulan.
@@ -105,38 +103,7 @@ class RentManagementController extends Controller
      */
     public function confirmPayment(Request $request, RentBill $bill)
     {
-        $pengelola = Auth::user();
-
-        $confirmed = DB::transaction(function () use ($bill, $pengelola) {
-            $fresh = RentBill::whereKey($bill->id)->lockForUpdate()->firstOrFail();
-
-            if ($fresh->status === 'lunas') {
-                return false;
-            }
-
-            $stamp = 'Lunas diverifikasi oleh ' . $pengelola->name . ' pada ' . now()->format('d/m/Y H:i');
-
-            $fresh->update([
-                'status'         => 'lunas',
-                'payment_date'   => $fresh->payment_date ?: now(),
-                'payment_method' => $fresh->payment_method ?: 'Transfer Bank / Tunai Terverifikasi',
-                'confirmed_by'   => $pengelola->id,
-                // Catatan penghuni dipertahankan, jejak verifikasi ditambahkan.
-                'notes'          => trim(($fresh->notes ? $fresh->notes . ' • ' : '') . $stamp),
-            ]);
-
-            if ($fresh->tenantProfile?->user_id) {
-                $this->notifier->notify(
-                    $fresh->tenantProfile->user_id,
-                    'Pembayaran Sewa Terverifikasi Lunas!',
-                    "Tagihan sewa bulan {$fresh->period_label} ({$fresh->formatted_amount}) telah berhasil diverifikasi oleh {$pengelola->name}.",
-                    'rent',
-                    route('penghuni.tagihan'),
-                );
-            }
-
-            return true;
-        });
+        $confirmed = $this->bills->markPaid($bill, Auth::user());
 
         if (!$confirmed) {
             return redirect()->back()->with('info', "Tagihan {$bill->bill_code} sudah berstatus Lunas sebelumnya.");
@@ -144,6 +111,19 @@ class RentManagementController extends Controller
 
         return redirect()->back()
             ->with('success', "Pembayaran tagihan {$bill->bill_code} ({$bill->room->room_number}) berhasil dikonfirmasi Lunas.");
+    }
+
+    /**
+     * Batalkan pelunasan yang dibuat otomatis, misalnya uangnya ternyata tidak ada di mutasi rekening.
+     * Tagihan kembali terbuka dan bukti berikutnya untuk tagihan ini diperiksa manual.
+     */
+    public function revokeAutoPayment(RentBill $bill)
+    {
+        if (!$this->bills->revokeAutoPayment($bill, Auth::user())) {
+            return redirect()->back()->with('info', "Tagihan {$bill->bill_code} tidak diubah: hanya pelunasan otomatis yang dapat dibatalkan.");
+        }
+
+        return redirect()->back()->with('warning', "Pelunasan otomatis {$bill->bill_code} dibatalkan. Penghuni sudah diberi tahu.");
     }
 
     /**

@@ -72,7 +72,7 @@
     <div class="md:hidden space-y-5">
         @forelse($logsByDay as $date => $dayLogs)
             <section>
-                <h2 class="px-1 mb-2 flex items-center justify-between text-2xs font-bold uppercase tracking-wider text-ink-faint">
+                <h2 class="px-1 mb-2 flex items-center justify-between text-2xs font-bold text-ink-faint">
                     <span>{{ $dayLabel($date) }}</span>
                     <span class="font-semibold normal-case tracking-normal">{{ $dayLogs->count() }} catatan</span>
                 </h2>
@@ -84,7 +84,7 @@
                             $item = $log->catalogItem;
                         @endphp
                         <li class="p-3 flex gap-3">
-                            <img src="{{ $item?->image_url ?? asset('images/placeholders/makanan.svg') }}" alt="" loading="lazy"
+                            <img src="{{ $item?->image_url ?? asset('images/foto/makanan.webp') }}" alt="" loading="lazy"
                                  class="w-12 h-12 rounded-xl object-cover border border-line bg-canvas flex-shrink-0">
 
                             <div class="flex-1 min-w-0">
@@ -96,7 +96,7 @@
                                 </div>
 
                                 <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs">
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full font-bold {{ $isIn ? 'bg-done-wash text-done' : 'bg-alert-wash text-alert' }}">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded font-bold {{ $isIn ? 'bg-done-wash text-done' : 'bg-alert-wash text-alert' }}">
                                         {{ $log->reference_label }}
                                     </span>
                                     <span class="text-ink-soft tabular-nums">
@@ -140,7 +140,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
-                    <tr class="bg-canvas border-b border-line text-ink-soft uppercase tracking-wider font-semibold">
+                    <tr class="bg-canvas border-b border-line text-ink-soft font-semibold">
                         <th class="py-3.5 px-4 lg:px-6">Jam</th>
                         <th class="py-3.5 px-4">Item</th>
                         <th class="py-3.5 px-4">Jenis Mutasi</th>
@@ -153,7 +153,7 @@
                 <tbody class="divide-y divide-line">
                     @forelse($logsByDay as $date => $dayLogs)
                         <tr class="bg-canvas/60">
-                            <td colspan="7" class="py-2 px-4 lg:px-6 text-2xs font-bold uppercase tracking-wider text-ink-faint">
+                            <td colspan="7" class="py-2 px-4 lg:px-6 text-2xs font-bold text-ink-faint">
                                 {{ $dayLabel($date) }}
                             </td>
                         </tr>
@@ -171,18 +171,18 @@
                                 <!-- Item -->
                                 <td class="py-3.5 px-4">
                                     <div class="flex items-center gap-2.5 min-w-[11rem]">
-                                        <img src="{{ $item?->image_url ?? asset('images/placeholders/makanan.svg') }}" alt="" loading="lazy"
+                                        <img src="{{ $item?->image_url ?? asset('images/foto/makanan.webp') }}" alt="" loading="lazy"
                                              class="w-9 h-9 rounded-lg object-cover border border-line bg-canvas flex-shrink-0">
                                         <div class="min-w-0">
                                             <p class="font-bold text-ink leading-tight">{{ $item->name ?? 'Item Dihapus' }}</p>
-                                            <span class="text-2xs text-ink-soft uppercase font-medium">{{ $item->category ?? '-' }}</span>
+                                            <span class="text-2xs text-ink-soft capitalize font-medium">{{ $item->category ?? '-' }}</span>
                                         </div>
                                     </div>
                                 </td>
 
                                 <!-- Jenis Mutasi -->
                                 <td class="py-3.5 px-4">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-2xs font-bold leading-snug {{ $isIn ? 'bg-done-wash text-done' : 'bg-alert-wash text-alert' }}">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded text-2xs font-bold leading-snug {{ $isIn ? 'bg-done-wash text-done' : 'bg-alert-wash text-alert' }}">
                                         {{ $log->reference_label }}
                                     </span>
                                 </td>

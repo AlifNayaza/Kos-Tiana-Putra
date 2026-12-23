@@ -29,6 +29,9 @@ Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Kredit fotografer: wajib dicantumkan untuk foto berlisensi CC BY / CC BY-SA.
+Route::view('/kredit-foto', 'kredit-foto')->name('kredit-foto');
+
 // Akun demo untuk development. Controller menjawab 404 kecuali config('kos.demo_login') aktif
 // (default: hanya saat APP_ENV=local).
 Route::get('/demo-login/{role}', [AuthController::class, 'quickLogin'])->name('demo.login');
@@ -64,6 +67,7 @@ Route::middleware(['auth', 'role:pengelola'])->prefix('pengelola')->name('pengel
     Route::get('/tagihan', [Pengelola\RentManagementController::class, 'index'])->name('tagihan.index');
     Route::post('/tagihan/generate', [Pengelola\RentManagementController::class, 'generateMonthlyBills'])->name('tagihan.generate');
     Route::post('/tagihan/{bill}/confirm', [Pengelola\RentManagementController::class, 'confirmPayment'])->name('tagihan.confirm');
+    Route::post('/tagihan/{bill}/batalkan-lunas', [Pengelola\RentManagementController::class, 'revokeAutoPayment'])->name('tagihan.revoke');
     Route::post('/tagihan/{bill}/overdue', [Pengelola\RentManagementController::class, 'markOverdue'])->name('tagihan.overdue');
 
     // CRUD Katalog Menu & Galon (FR-06)
@@ -110,7 +114,8 @@ Route::middleware(['auth', 'role:penghuni'])->prefix('penghuni')->name('penghuni
     Route::get('/pesanan/sinyal', [Penghuni\OrderHistoryController::class, 'signal'])->name('pesanan.signal');
     Route::post('/pesanan/{id}/batal', [Penghuni\OrderHistoryController::class, 'cancel'])->name('pesanan.batal');
     Route::get('/tagihan', [Penghuni\RentBillController::class, 'index'])->name('tagihan');
-    Route::post('/tagihan/{id}/bukti', [Penghuni\RentBillController::class, 'uploadProof'])->name('tagihan.upload_proof');
+    Route::post('/tagihan/{id}/bukti', [Penghuni\RentBillController::class, 'uploadProof'])
+        ->middleware('throttle:10,1')->name('tagihan.upload_proof');
     Route::get('/profil', [ProfileController::class, 'show'])->name('profil');
 });
 

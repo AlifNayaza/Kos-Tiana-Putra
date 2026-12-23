@@ -24,7 +24,7 @@ Aplikasi ini dirancang sesuai kebutuhan kerja nyata tiap peran:
 Dirancang untuk pemilik atau pengelola kos agar dapat memantau dan mengambil keputusan operasional dengan cepat:
 - **Ringkasan Keuangan & Okupansi:** Melihat pemasukan sewa kamar, omzet penjualan kios/galon, serta status kamar (terisi, kosong, atau perbaikan).
 - **Manajemen Kamar & Penghuni:** Mendata fasilitas kamar, tarif bulanan, dan profil penyewa beserta kontak daruratnya.
-- **Pengelolaan Tagihan Sewa:** Menerbitkan tagihan bulanan otomatis, memantau jatuh tempo, memeriksa bukti transfer, dan menandai status lunas.
+- **Pengelolaan Tagihan Sewa:** Menerbitkan tagihan bulanan otomatis, memantau jatuh tempo, dan memutuskan bukti transfer yang tidak cocok. Bukti yang cocok lunas otomatis.
 - **Rekomendasi Belanja & Prediksi Stok:** Memperkirakan kebutuhan galon air dan bahan kios untuk 7 hari ke depan dengan model Machine Learning, dilengkapi daftar belanja yang siap dibagikan ke WhatsApp agen/petugas.
 
 ### 2. Panel Petugas Layanan (Mobile Work-Tool)
@@ -38,7 +38,7 @@ Didesain ramah ponsel untuk kemudahan aktivitas harian anak kos:
 - **Pesan Galon Cepat:** Tombol pesan ulang galon air dalam 1 ketukan agar kamar tidak kehabisan air minum.
 - **Pesan Menu Kios:** Memilih makanan, camilan, dan minuman dengan opsi catatan khusus (misalnya tingkat kepedasan atau es).
 - **Pelacakan Status Pesanan:** Memantau pesanan dari tahap menunggu, diproses, sedang diantar ke kamar, hingga selesai.
-- **Tagihan Sewa & Pembayaran:** Memeriksa rincian biaya sewa bulanan dan mengunggah foto bukti pembayaran secara praktis.
+- **Tagihan Sewa & Pembayaran:** Memeriksa rincian biaya sewa bulanan dan mengunggah foto bukti pembayaran. Sistem membaca foto itu dan langsung melunasi tagihan bila isinya cocok.
 
 ---
 
@@ -49,6 +49,7 @@ Didesain ramah ponsel untuk kemudahan aktivitas harian anak kos:
 - **Reaktivitas Antarmuka:** Alpine.js (ringan, interaktif, tanpa instalasi framework JavaScript yang berat)
 - **Database:** MySQL dengan transaksi data yang aman
 - **Machine Learning (Prediksi Stok):** Python (Linear Regression dan Moving Average 7 Hari)
+- **Pembaca Bukti Bayar (OCR):** RapidOCR, berjalan di komputer sendiri tanpa layanan berbayar
 
 ---
 
@@ -76,7 +77,7 @@ php artisan key:generate
 ```
 Sesuaikan pengaturan database di berkas `.env` (misalnya nama database `kos_tiana_putra`, *username*, dan *password* MySQL Anda).
 
-Opsional: isi `PYTHON_BIN` dengan path Python yang sudah terpasang `pandas`, `scikit-learn`, dan `pymysql`
+Opsional: isi `PYTHON_BIN` dengan path Python yang sudah terpasang `pandas`, `scikit-learn`, `pymysql`, dan `rapidocr-onnxruntime`
 (`pip install -r python-model/requirements.txt`). Bila dikosongkan, aplikasi mencari Python sendiri dan menyimpan hasilnya.
 
 Informasi rekening/WhatsApp pada halaman tagihan dan tanggal jatuh tempo diatur lewat variabel `KOS_*` di `.env`.
@@ -105,7 +106,7 @@ Buka peramban (*browser*) Anda di alamat: **`http://localhost:8000`**
 
 ## Akun Demo Cepat (khusus development)
 
-Di halaman login (`/login`), tombol **Quick Demo** langsung memasukkan Anda ke masing-masing peran tanpa mengetik sandi.
+Di halaman login (`/login`), bagian **Coba tanpa akun** langsung memasukkan Anda ke masing-masing peran tanpa mengetik sandi.
 Rute `/demo-login/{role}` **hanya aktif saat `APP_ENV=local`** (atau `KOS_DEMO_LOGIN=true`); selain itu menjawab 404 dan
 tombolnya disembunyikan. Jangan mengaktifkannya di server production.
 
@@ -119,6 +120,39 @@ Akun hasil seeder (sandi semuanya `password`):
 
 Penghuni baru yang didaftarkan pengelola mendapat **kata sandi sementara acak** (tampil sekali di halaman Data Penghuni)
 dan wajib menggantinya saat masuk pertama. Pengelola juga dapat mereset sandi penghuni dari halaman yang sama.
+
+---
+
+## Verifikasi Bukti Bayar Otomatis
+
+Saat penghuni mengunggah bukti transfer, sistem membaca tulisan pada foto lalu memeriksa lima hal:
+
+1. Ada keterangan transfer berhasil.
+2. Nominal sama dengan total tagihan.
+3. Penerima sesuai dengan rekening kos.
+4. Tanggal transfer wajar untuk tagihan itu.
+5. Nomor referensi dan fotonya belum pernah dipakai.
+
+Bila semua cocok, tagihan langsung lunas. Bila ada yang tidak cocok, pengelola melihat alasannya dan memutuskan sendiri. Pembayaran tunai selalu dikonfirmasi pengelola.
+
+**Batasan:** sistem hanya membaca foto. Sistem tidak dapat memastikan uang benar-benar masuk, dan foto yang dipalsukan dengan rapi masih bisa lolos. Karena itu pengelola tetap mencocokkan mutasi rekening secara berkala. Bila uang tidak ada, tekan **Uang tidak masuk? Batalkan** pada tagihan tersebut.
+
+Fitur ini memerlukan paket Python di `python-model/requirements.txt`. Tanpa paket itu, semua bukti masuk ke pemeriksaan manual. Matikan fitur dengan `KOS_AUTO_VERIFY=false`.
+
+Untuk mencoba fitur ini saat demo, buat gambar bukti contoh:
+
+```bash
+php artisan bukti:contoh A-04                     # nominal cocok
+php artisan bukti:contoh A-04 --nominal=1000000   # nominal berbeda
+```
+
+Gambar tersimpan di `storage/app/private/contoh-bukti/` dan hanya diterima saat login demo aktif.
+
+---
+
+## Kredit Foto
+
+Foto menu, galon, dan kamar bawaan berasal dari Wikimedia Commons dengan lisensi bebas. Daftar fotografer dan lisensinya ada di halaman `/kredit-foto`. Foto kamar dan galon adalah contoh; ganti dengan foto asli lewat halaman Kamar dan Menu & Galon.
 
 ---
 

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Pengelolaan foto kamar & menu katalog pada disk publik.
@@ -50,13 +51,19 @@ class ImageUpload
         }
     }
 
-    /** URL publik foto, atau placeholder sesuai jenisnya bila belum ada foto. */
-    public static function url(?string $path, string $placeholder): string
+    /**
+     * URL foto yang ditampilkan: unggahan pengelola, lalu foto bawaan dengan nama yang sama
+     * (public/images/foto), lalu foto umum untuk jenisnya (makanan, minuman, galon, kamar).
+     */
+    public static function url(?string $path, string $kind, ?string $name = null): string
     {
         if ($path) {
             return Storage::disk(config('kos.upload.image_disk'))->url($path);
         }
 
-        return asset('images/placeholders/' . $placeholder . '.svg');
+        $slug = Str::slug((string) $name);
+        $file = $slug !== '' && is_file(public_path("images/foto/{$slug}.webp")) ? $slug : $kind;
+
+        return asset("images/foto/{$file}.webp");
     }
 }

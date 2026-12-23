@@ -82,7 +82,7 @@ class DashboardController extends Controller
         $currentBills = RentBill::where('year', $currentYear)->where('month', $currentMonth)
             ->get(['id', 'room_id', 'status', 'payment_proof', 'amount'])
             ->keyBy('room_id');
-        $verifyCount = RentBill::where('status', 'menunggu')->whereNotNull('payment_proof')->count();
+        $verifyCount = RentBill::needsReview()->count();
 
         // 5. Pesanan Layanan Terbaru
         $recentOrders = Order::with(['items', 'user'])

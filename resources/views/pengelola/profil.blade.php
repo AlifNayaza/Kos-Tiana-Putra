@@ -13,7 +13,7 @@
             <div>
                 <h3 class="font-bold text-sm text-ink">{{ $user->name }}</h3>
                 <p class="text-xs text-ink-soft">{{ $user->email }} &bull; {{ $user->phone }}</p>
-                <span class="inline-block mt-1 text-2xs font-bold text-brand bg-brand-wash px-2 py-0.5 rounded-full border border-line">Pengelola</span>
+                <span class="inline-block mt-1 text-2xs font-bold text-brand bg-brand-wash px-2 py-0.5 rounded border border-line">Pengelola</span>
             </div>
         </div>
     </div>
