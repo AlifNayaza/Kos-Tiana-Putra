@@ -84,8 +84,8 @@
                             $item = $log->catalogItem;
                         @endphp
                         <li class="p-3 flex gap-3">
-                            <img src="{{ $item?->image_url ?? asset('images/foto/makanan.webp') }}" alt="" loading="lazy"
-                                 class="w-12 h-12 rounded-xl object-cover border border-line bg-canvas flex-shrink-0">
+                            <x-foto :src="$item?->image_url ?? asset('images/foto/makanan.webp')" sizes="48px" loading="lazy"
+                                 class="w-12 h-12 rounded-xl object-cover border border-line bg-canvas flex-shrink-0" />
 
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-start justify-between gap-2">
@@ -171,8 +171,8 @@
                                 <!-- Item -->
                                 <td class="py-3.5 px-4">
                                     <div class="flex items-center gap-2.5 min-w-[11rem]">
-                                        <img src="{{ $item?->image_url ?? asset('images/foto/makanan.webp') }}" alt="" loading="lazy"
-                                             class="w-9 h-9 rounded-lg object-cover border border-line bg-canvas flex-shrink-0">
+                                        <x-foto :src="$item?->image_url ?? asset('images/foto/makanan.webp')" sizes="48px" loading="lazy"
+                                             class="w-9 h-9 rounded-lg object-cover border border-line bg-canvas flex-shrink-0" />
                                         <div class="min-w-0">
                                             <p class="font-bold text-ink leading-tight">{{ $item->name ?? 'Item Dihapus' }}</p>
                                             <span class="text-2xs text-ink-soft capitalize font-medium">{{ $item->category ?? '-' }}</span>

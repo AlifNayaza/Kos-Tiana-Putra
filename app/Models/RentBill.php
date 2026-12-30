@@ -62,6 +62,22 @@ class RentBill extends Model
             ->where('due_date', '<', now()->toDateString());
     }
 
+    /**
+     * Tagihan yang ditampilkan ke penghuni: yang dipilih ($billId), lalu tagihan bulan ini bila belum lunas,
+     * lalu tagihan belum lunas yang paling lama, lalu tagihan terbaru.
+     */
+    public static function currentFor(TenantProfile $tenant, ?int $billId = null): ?self
+    {
+        $bills = self::where('tenant_profile_id', $tenant->id)->orderBy('due_date')->orderBy('id')->get();
+        $thisMonth = $bills->first(fn (self $b) => $b->year === now()->year && $b->month === now()->month);
+
+        return ($billId ? $bills->firstWhere('id', $billId) : null)
+            ?? ($thisMonth && !$thisMonth->is_paid ? $thisMonth : null)
+            ?? $bills->first(fn (self $b) => !$b->is_paid)
+            ?? $thisMonth
+            ?? $bills->last();
+    }
+
     /** Bukti sudah dikirim, tetapi belum lunas: menunggu keputusan pengelola. */
     public function scopeNeedsReview($query)
     {

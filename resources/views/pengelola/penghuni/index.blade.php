@@ -312,7 +312,7 @@
                     </div>
 
                     <p class="text-2xs text-ink-faint">
-                        * Password default akun penghuni baru diset otomatis ke: <strong class="font-mono text-ink">password</strong>
+                        Kata sandi sementara dibuat otomatis dan tampil satu kali setelah disimpan. Penghuni wajib menggantinya saat pertama masuk.
                     </p>
 
                     <div class="pt-4 border-t border-line flex items-center justify-end space-x-3">

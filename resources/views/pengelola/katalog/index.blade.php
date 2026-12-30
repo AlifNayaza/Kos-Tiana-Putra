@@ -151,7 +151,7 @@
                 <div>
                     <!-- Foto Menu -->
                     <div class="-mx-3 -mt-3 mb-3 sm:-mx-5 sm:-mt-5 sm:mb-4 aspect-[4/3] sm:aspect-[16/9] bg-canvas border-b border-line">
-                        <img src="{{ $item->image_url }}" alt="Foto {{ $item->name }}" loading="lazy" class="w-full h-full object-cover">
+                        <x-foto :src="$item->image_url" sizes="(min-width: 1280px) 25vw, 50vw" :alt="'Foto ' . $item->name" loading="lazy" class="w-full h-full object-cover" />
                     </div>
 
                     <!-- Header Kartu Menu -->

@@ -28,8 +28,8 @@
 
     <!-- Info item -->
     <div class="flex items-start gap-3">
-        <img src="{{ $item->image_url }}" alt="" loading="lazy"
-             class="w-12 h-12 rounded-lg object-cover bg-canvas border border-line shrink-0">
+        <x-foto :src="$item->image_url" sizes="48px" loading="lazy"
+             class="w-12 h-12 rounded-lg object-cover bg-canvas border border-line shrink-0" />
 
         <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 flex-wrap">

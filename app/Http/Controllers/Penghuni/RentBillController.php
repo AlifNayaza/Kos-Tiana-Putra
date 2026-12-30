@@ -8,7 +8,6 @@ use App\Services\NotificationService;
 use App\Services\PaymentProofVerifier;
 use App\Services\ProofReader;
 use App\Services\RentBillService;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -29,7 +28,7 @@ class RentBillController extends Controller
     /**
      * Tampilkan halaman tagihan sewa kamar dan riwayat pembayaran (FR-04).
      */
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
         $tenantProfile = $user->tenantProfile()->with('room')->first();
@@ -40,26 +39,8 @@ class RentBillController extends Controller
                 ->with('error', 'Profil kamar Anda belum terdaftar aktif.');
         }
 
-        // Ambil tagihan bulan berjalan
-        $activeBill = RentBill::where('tenant_profile_id', $tenantProfile->id)
-            ->where('year', Carbon::now()->year)
-            ->where('month', Carbon::now()->month)
-            ->first();
-
-        // Jika tidak ada tagihan bulan ini, ambil tagihan yang belum lunas
-        if (!$activeBill) {
-            $activeBill = RentBill::where('tenant_profile_id', $tenantProfile->id)
-                ->whereIn('status', ['menunggu', 'menunggak'])
-                ->latest('due_date')
-                ->first();
-        }
-
-        // Jika semua lunas, ambil tagihan terakhir
-        if (!$activeBill) {
-            $activeBill = RentBill::where('tenant_profile_id', $tenantProfile->id)
-                ->latest('id')
-                ->first();
-        }
+        // ?bill=ID memilih tagihan lain milik penghuni ini, misalnya bulan lama yang menunggak.
+        $activeBill = RentBill::currentFor($tenantProfile, $request->integer('bill') ?: null);
 
         // Seluruh riwayat tagihan sewa
         $billsHistory = RentBill::where('tenant_profile_id', $tenantProfile->id)
@@ -139,7 +120,7 @@ class RentBillController extends Controller
                 route('pengelola.tagihan.index', ['month' => $bill->month, 'year' => $bill->year]),
             );
 
-            return redirect()->route('penghuni.tagihan')
+            return redirect()->route('penghuni.tagihan', ['bill' => $bill->id])
                 ->with('success', "Pembayaran sewa {$bill->period_label} cocok dengan tagihan. Status Anda sudah Lunas.");
         }
 
@@ -158,10 +139,10 @@ class RentBillController extends Controller
             'Bukti Pembayaran Telah Diunggah',
             "Bukti pembayaran sewa bulan {$bill->period_label} berhasil dikirim. Pengelola akan segera memverifikasi pelunasan.",
             'rent',
-            route('penghuni.tagihan'),
+            route('penghuni.tagihan', ['bill' => $bill->id]),
         );
 
-        return redirect()->route('penghuni.tagihan')
+        return redirect()->route('penghuni.tagihan', ['bill' => $bill->id])
             ->with('success', "Bukti pembayaran sewa bulan {$bill->period_label} sudah terkirim. Pengelola akan memeriksanya.");
     }
 

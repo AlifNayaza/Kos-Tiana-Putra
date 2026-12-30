@@ -30,7 +30,7 @@
 
     <div class="mt-4 pt-3 border-t-2 border-ink flex flex-wrap items-end justify-between gap-3">
         <span class="font-display text-3xl font-extrabold text-ink tabular-nums whitespace-nowrap leading-none">{{ $bill->formatted_amount }}</span>
-        <a href="{{ route('penghuni.tagihan') }}"
+        <a href="{{ route('penghuni.tagihan', ['bill' => $bill->id]) }}"
            class="inline-flex items-center min-h-[44px] px-4 rounded text-sm font-bold whitespace-nowrap {{ in_array($state, ['menunggak', 'menunggu']) ? 'bg-brand hover:bg-brand-deep text-white' : 'border border-ink text-ink hover:bg-canvas' }}">
             {{ in_array($state, ['menunggak', 'menunggu']) ? 'Bayar sekarang' : 'Lihat rincian' }}
         </a>

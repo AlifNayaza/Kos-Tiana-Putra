@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\CatalogItem;
 use App\Models\Order;
 use App\Models\RentBill;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -22,24 +21,7 @@ class DashboardController extends Controller
         $room = $tenantProfile?->room;
 
         // Ambil tagihan aktif bulan berjalan atau tagihan terakhir yang belum lunas
-        $currentMonth = Carbon::now()->month;
-        $currentYear = Carbon::now()->year;
-
-        $activeBill = null;
-        if ($tenantProfile) {
-            $activeBill = RentBill::where('tenant_profile_id', $tenantProfile->id)
-                ->where('year', $currentYear)
-                ->where('month', $currentMonth)
-                ->first();
-
-            // Jika tidak ada tagihan bulan ini, ambil tagihan yang belum lunas tertua/terbaru
-            if (!$activeBill) {
-                $activeBill = RentBill::where('tenant_profile_id', $tenantProfile->id)
-                    ->whereIn('status', ['menunggu', 'menunggak'])
-                    ->latest('due_date')
-                    ->first();
-            }
-        }
+        $activeBill = $tenantProfile ? RentBill::currentFor($tenantProfile) : null;
 
         // Pesanan aktif saat ini (Menunggu, Diproses, Diantar)
         $activeOrders = Order::with('items')

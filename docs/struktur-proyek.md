@@ -114,6 +114,7 @@ Controller ada di `app/Http/Controllers/`. Tampilan ada di `resources/views/`.
 | Kompresi dan pemadatan halaman | `app/Http/Middleware/CompressResponse.php`, `app/Http/Middleware/MinifyHtml.php` |
 | Kompresi dan cache file saat `php artisan serve` | `server.php` |
 | Unggah foto kamar dan menu, dan pemilihan foto bawaan | `app/Support/ImageUpload.php` |
+| Foto dalam beberapa ukuran, dimuat saat hampir terlihat | `resources/views/components/foto.blade.php`, `resources/js/app.js` |
 | Daftar foto bawaan dan lisensinya | `public/images/foto/kredit.json` |
 | Tautan telepon dan WhatsApp | `app/Support/Phone.php` |
 | Rekening, metode bayar, dan mode demo | `config/kos.php` |

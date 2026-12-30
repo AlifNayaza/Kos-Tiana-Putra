@@ -66,4 +66,21 @@ class ImageUpload
 
         return asset("images/foto/{$file}.webp");
     }
+
+    /**
+     * Ukuran lain dari foto bawaan (public/images/foto/200 dan /400) agar ponsel tidak mengunduh foto penuh.
+     * Foto unggahan pengelola tidak punya ukuran lain, jadi hasilnya null.
+     */
+    public static function srcset(?string $url): ?string
+    {
+        if (!preg_match('#^(.*/images/foto/)([a-z0-9-]+\.webp)$#', (string) $url, $m)
+            || !is_file(public_path("images/foto/200/{$m[2]}")) || !is_file(public_path("images/foto/400/{$m[2]}"))) {
+            return null;
+        }
+
+        // Foto menu berhenti di 400w: di ponsel lebarnya setengah layar, jadi foto penuh hanya menghabiskan kuota.
+        $full = str_starts_with($m[2], 'kamar') ? ", {$url} 960w" : '';
+
+        return "{$m[1]}200/{$m[2]} 200w, {$m[1]}400/{$m[2]} 400w{$full}";
+    }
 }

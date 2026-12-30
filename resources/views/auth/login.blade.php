@@ -48,9 +48,9 @@
 
         <!-- 1. LANTAI TEGEL: foto kios berselang-seling dengan tegel; judul menempati enam kotak -->
         <aside class="lantai tegel overflow-hidden text-white lg:sticky lg:top-0 lg:h-dvh">
-            <img src="{{ $foto('nasi-telur-kecap-pontianak') }}" alt="" class="hidden lg:block col-span-2 lg:row-start-2 row-span-2" fetchpriority="high">
-            <img src="{{ $foto('kopi-susu-gula-aren') }}" alt="" class="col-start-1 row-start-1 lg:col-start-4 lg:row-start-2">
-            <img src="{{ $foto('roti-bakar-coklat-keju-susu') }}" alt="" class="col-start-3 row-start-1 lg:row-start-3">
+            <x-foto :src="$foto('nasi-telur-kecap-pontianak')" sizes="(min-width: 1024px) 27vw, 25vw" loading="lazy" class="hidden lg:block col-span-2 lg:row-start-2 row-span-2" />
+            <x-foto :src="$foto('kopi-susu-gula-aren')" sizes="(min-width: 1024px) 13.5vw, 25vw" loading="eager" class="col-start-1 row-start-1 lg:col-start-4 lg:row-start-2" />
+            <x-foto :src="$foto('roti-bakar-coklat-keju-susu')" sizes="(min-width: 1024px) 13.5vw, 25vw" loading="eager" class="col-start-3 row-start-1 lg:row-start-3" />
 
             <div class="col-span-4 row-start-2 row-span-2 lg:row-start-4 lg:col-span-3 lg:self-end lg:h-full lg:max-h-dvh bg-brand p-5 lg:p-8 flex flex-col justify-between">
                 <p class="flex items-center gap-2.5 text-base lg:text-lg font-bold">
@@ -62,9 +62,9 @@
                 </h1>
             </div>
 
-            <img src="{{ $foto('es-teh-manis-jumbo') }}" alt="" class="hidden lg:block col-start-4 row-start-5">
-            <img src="{{ $foto('indomie-goreng-double-telur') }}" alt="" class="hidden lg:block col-start-1 row-start-1">
-            <img src="{{ $foto('galon-isi-ulang-ro-segar') }}" alt="" class="hidden lg:block col-start-3 row-start-1">
+            <x-foto :src="$foto('es-teh-manis-jumbo')" sizes="(min-width: 1024px) 13.5vw, 25vw" loading="lazy" class="hidden lg:block col-start-4 row-start-5" />
+            <x-foto :src="$foto('indomie-goreng-double-telur')" sizes="(min-width: 1024px) 13.5vw, 25vw" loading="lazy" class="hidden lg:block col-start-1 row-start-1" />
+            <x-foto :src="$foto('galon-isi-ulang-ro-segar')" sizes="(min-width: 1024px) 13.5vw, 25vw" loading="lazy" class="hidden lg:block col-start-3 row-start-1" />
         </aside>
 
         <!-- 2. FORM MASUK + AKUN DEMO -->

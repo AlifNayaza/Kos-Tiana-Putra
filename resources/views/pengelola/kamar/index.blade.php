@@ -163,7 +163,7 @@
                 <div>
                     <!-- Foto Kamar -->
                     <div class="-mx-3 -mt-3 mb-3 sm:-mx-5 sm:-mt-5 sm:mb-4 relative aspect-[4/3] sm:aspect-[16/9] bg-line">
-                        <img src="{{ $room->image_url }}" alt="Foto {{ $room->room_number }}" loading="lazy" class="w-full h-full object-cover">
+                        <x-foto :src="$room->image_url" sizes="(min-width: 1280px) 25vw, 50vw" :alt="'Foto ' . $room->room_number" loading="lazy" class="w-full h-full object-cover" />
                         <x-key-tag :room="$room->room_number" class="absolute left-3 -bottom-2 text-xl sm:text-2xl -rotate-3" aria-hidden="true" />
                     </div>
 

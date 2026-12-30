@@ -22,7 +22,7 @@
         <ul class="mt-8 border-t-2 border-ink divide-y divide-line" role="list">
             @foreach($credits as $c)
                 <li class="flex items-center gap-4 py-3">
-                    <img src="{{ asset('images/foto/' . $c['berkas'] . '.webp') }}" alt="" width="64" height="64" loading="lazy" class="w-16 h-16 rounded object-cover">
+                    <x-foto :src="asset('images/foto/' . $c['berkas'] . '.webp')" sizes="64px" width="64" height="64" loading="lazy" class="w-16 h-16 rounded object-cover" />
                     <div class="min-w-0 text-sm">
                         <a href="{{ $c['sumber'] }}" rel="noopener" target="_blank" class="font-semibold text-brand underline underline-offset-2 break-words">{{ $c['judul'] }}</a>
                         <p class="text-ink-soft">{{ $c['fotografer'] }},

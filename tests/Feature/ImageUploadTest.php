@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CatalogItem;
+use App\Support\ImageUpload;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -42,6 +43,21 @@ class ImageUploadTest extends TestCase
 
         $this->assertEqualsCanonicalizing($photos, array_column($credits, 'berkas'));
         $this->get(route('kredit-foto'))->assertOk()->assertSee($credits[0]['fotografer']);
+    }
+
+    public function test_bundled_photos_are_offered_in_smaller_sizes(): void
+    {
+        foreach (glob(public_path('images/foto/*.webp')) as $file) {
+            $srcset = ImageUpload::srcset(asset('images/foto/' . basename($file)));
+            $this->assertNotNull($srcset, basename($file) . ' belum punya ukuran 200 dan 400');
+            $this->assertStringContainsString('/images/foto/200/' . basename($file) . ' 200w', $srcset);
+        }
+
+        // Foto unggahan pengelola dipakai apa adanya.
+        $this->assertNull(ImageUpload::srcset(Storage::disk('public')->url('catalog/abc.jpg')));
+
+        $this->makeItem(['name' => 'Kopi Susu Gula Aren', 'category' => 'minuman']);
+        $this->actingAs($this->makeTenant())->get(route('penghuni.katalog'))->assertSee('/images/foto/400/kopi-susu-gula-aren.webp 400w', false);
     }
 
     public function test_pengelola_can_add_catalog_item_with_photo(): void

@@ -214,8 +214,8 @@
                                 <article x-data="{ item: @js($payload) }" x-show="matchesFilter(item.category, item.name)" class="flex flex-col">
                                     <div class="relative">
                                         <button type="button" @click="openDetail(item)" class="block w-full rounded-lg overflow-hidden bg-line" aria-label="Lihat rincian {{ $item->name }}">
-                                            <img src="{{ $item->image_url }}" alt="" width="400" height="400" loading="{{ $eagerImage ? 'eager' : 'lazy' }}" @if($eagerImage) fetchpriority="high" @endif decoding="async"
-                                                 class="w-full aspect-square object-cover {{ $soldOut ? 'grayscale opacity-60' : '' }}">
+                                            <x-foto :src="$item->image_url" sizes="(min-width: 1024px) 240px, (min-width: 640px) 33vw, 50vw" width="400" height="400" loading="{{ $eagerImage ? 'eager' : 'lazy' }}" fetchpriority="{{ $eagerImage ? 'high' : 'auto' }}" decoding="async"
+                                                 class="w-full aspect-square object-cover {{ $soldOut ? 'grayscale opacity-60' : '' }}" />
                                         </button>
 
                                         @if($soldOut)

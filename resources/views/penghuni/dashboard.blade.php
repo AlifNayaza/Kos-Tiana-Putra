@@ -13,6 +13,7 @@
     selectedGalonName: '{{ addslashes($lastGalonItem->name ?? 'Galon') }}',
     selectedGalonPrice: {{ $lastGalonItem->price ?? 0 }},
     selectedGalonImage: '{{ $lastGalonItem->image_url ?? '' }}',
+    selectedGalonSrcset: '{{ \App\Support\ImageUpload::srcset($lastGalonItem->image_url ?? '') }}',
     galonQty: {{ $lastGalonQty ?? 1 }},
     get galonSubtotalFormatted() {
         return 'Rp ' + (this.selectedGalonPrice * this.galonQty).toLocaleString('id-ID');
@@ -35,7 +36,7 @@
             @foreach(range(0, 7) as $i)
                 @php $photo = ($i + intdiv($i, 4)) % 2 === 0 ? $tiles->get(intdiv($i, 2)) : null; @endphp
                 <div class="min-w-0 aspect-square {{ $i > 3 ? 'hidden md:block' : '' }}">
-                    @if($photo)<img src="{{ $photo->image_url }}" alt="" width="160" height="160" class="w-full h-full object-cover" @if($i === 0) fetchpriority="high" @endif>@endif
+                    @if($photo)<x-foto :src="$photo->image_url" sizes="(min-width: 1024px) 136px, (min-width: 768px) 104px, 25vw" width="160" height="160" loading="{{ $i > 3 ? 'lazy' : 'eager' }}" class="w-full h-full object-cover" />@endif
                 </div>
             @endforeach
         </div>
@@ -68,7 +69,7 @@
     <!-- 3. Galon sekali tekan + kuitansi sewa -->
     <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6 items-start">
         <section aria-labelledby="galon-title" class="bg-surface rounded-lg border border-line overflow-hidden grid grid-cols-[6.5rem_minmax(0,1fr)] sm:grid-cols-[15rem_minmax(0,1fr)]">
-            <img :src="selectedGalonImage" src="{{ $lastGalonItem->image_url ?? '' }}" alt="" class="w-full h-full object-cover bg-canvas">
+            <x-foto :src="$lastGalonItem->image_url ?? ''" sizes="(min-width: 640px) 240px, 200px" x-bind:src="selectedGalonImage" x-bind:srcset="selectedGalonSrcset" class="w-full h-full object-cover bg-canvas" />
             <form action="{{ route('penghuni.quick_galon') }}" method="POST" class="min-w-0 p-4 sm:p-6 flex flex-col gap-4">
                 @csrf
                 <input type="hidden" name="catalog_item_id" :value="selectedGalonId">
@@ -108,7 +109,7 @@
                 @foreach($menuItems as $item)
                     <li class="w-36 shrink-0 sm:w-auto">
                         <a href="{{ route('penghuni.katalog', ['category' => $item->category]) }}" class="group block">
-                            <img src="{{ $item->image_url }}" alt="" width="200" height="200" loading="lazy" class="w-full aspect-square object-cover rounded-lg bg-line">
+                            <x-foto :src="$item->image_url" sizes="(min-width: 640px) 200px, 144px" width="200" height="200" loading="lazy" class="w-full aspect-square object-cover rounded-lg bg-line" />
                             <span class="mt-2 block text-sm font-semibold text-ink leading-snug group-hover:text-brand group-hover:underline underline-offset-2">{{ $item->name }}</span>
                             <span class="block text-sm text-ink-soft tabular-nums">{{ $item->formatted_price }}</span>
                         </a>
@@ -122,7 +123,7 @@
     @if($room)
         <section aria-labelledby="kamar-title" class="grid sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-5 sm:gap-8 items-center">
             <figure>
-            <img src="{{ $room->image_url }}" alt="{{ $room->image ? 'Foto kamar' : 'Foto contoh kamar' }} tipe {{ $room->type }}" loading="lazy" class="w-full aspect-[3/2] object-cover rounded-lg bg-line">
+            <x-foto :src="$room->image_url" sizes="(min-width: 640px) 50vw, 100vw" :alt="($room->image ? 'Foto kamar' : 'Foto contoh kamar') . ' tipe ' . $room->type" loading="lazy" class="w-full aspect-[3/2] object-cover rounded-lg bg-line" />
             @unless($room->image)<figcaption class="mt-1.5 text-xs text-ink-soft">Foto contoh. Pengelola dapat menggantinya dengan foto kamar ini.</figcaption>@endunless
             </figure>
             <div>
@@ -153,11 +154,12 @@
                             selectedGalonName = '{{ addslashes($galon->name) }}';
                             selectedGalonPrice = {{ $galon->price }};
                             selectedGalonImage = '{{ $galon->image_url }}';
+                            selectedGalonSrcset = '{{ \App\Support\ImageUpload::srcset($galon->image_url) }}';
                             changeGalonSheet = false;
                         "
                         :class="selectedGalonId === {{ $galon->id }} ? 'border-brand bg-brand-wash' : 'border-line hover:border-ink-faint bg-surface'"
                         class="w-full min-h-[44px] p-3 rounded-xl border text-left flex items-center justify-between gap-3 transition-colors">
-                    <img src="{{ $galon->image_url }}" alt="" loading="lazy" class="w-11 h-11 rounded-lg object-cover border border-line bg-canvas flex-shrink-0">
+                    <x-foto :src="$galon->image_url" sizes="44px" loading="lazy" class="w-11 h-11 rounded-lg object-cover border border-line bg-canvas flex-shrink-0" />
                     <div class="flex-1 min-w-0">
                         <p class="text-xs font-bold text-ink">{{ $galon->name }}</p>
                         <p class="text-2xs text-ink-soft tabular-nums">{{ $galon->formatted_price }}</p>

@@ -109,6 +109,14 @@
                 </section>
             @endif
 
+            @php $otherUnpaid = $billsHistory->filter(fn ($b) => !$b->is_paid && !$b->is_waiting_verification && $b->id !== $activeBill?->id)->sortBy('due_date'); @endphp
+            @if($otherUnpaid->isNotEmpty())
+                <p class="rounded border border-alert bg-alert-wash px-4 py-3 text-sm text-ink">
+                    <strong>{{ $otherUnpaid->count() }} tagihan bulan lain belum dibayar.</strong>
+                    Tekan Bayar pada riwayat sewa di bawah.
+                </p>
+            @endif
+
             <!-- Riwayat Tagihan (Daftar Rapat) -->
             <section aria-labelledby="riwayat-title" class="pt-2">
                 <h2 id="riwayat-title" class="section-title text-2xl text-ink">Riwayat sewa</h2>
@@ -136,6 +144,10 @@
                                 <div class="mt-0.5">
                                     <x-status-badge :status="$bill->effective_status" :label="$bill->status_badge['label']" />
                                 </div>
+                                @if($otherUnpaid->contains('id', $bill->id))
+                                    <a href="{{ route('penghuni.tagihan', ['bill' => $bill->id]) }}"
+                                       class="mt-2 inline-flex items-center justify-center min-h-[44px] px-4 rounded bg-brand hover:bg-brand-deep text-white text-sm font-bold">Bayar<span class="sr-only"> sewa {{ $bill->period_label }}</span></a>
+                                @endif
                             </div>
                         </div>
                     @empty

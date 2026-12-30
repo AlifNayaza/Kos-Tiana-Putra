@@ -225,7 +225,7 @@
             <ul class="divide-y divide-line border-b border-line" role="list">
                 @forelse($restockItems as $pred)
                     <li class="flex items-center gap-3 py-3">
-                        @if($pred->catalogItem)<img src="{{ $pred->catalogItem->image_url }}" alt="" width="44" height="44" loading="lazy" class="w-11 h-11 rounded object-cover">@endif
+                        @if($pred->catalogItem)<x-foto :src="$pred->catalogItem->image_url" sizes="44px" width="44" height="44" loading="lazy" class="w-11 h-11 rounded object-cover" />@endif
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-semibold text-ink leading-snug">{{ $pred->catalogItem->name ?? 'Item' }}</p>
                             <p class="text-xs {{ $pred->status === 'kritis' ? 'text-alert font-semibold' : 'text-ink-soft' }}">Sisa {{ $pred->current_stock }}, cukup sekitar {{ $pred->days_of_supply }} hari</p>

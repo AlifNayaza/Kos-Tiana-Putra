@@ -26,6 +26,42 @@ class RentBillTest extends TestCase
         return UploadedFile::fake()->image('transfer.jpg', 200, 200);
     }
 
+    public function test_tenant_can_pay_an_older_bill_while_this_month_already_has_one(): void
+    {
+        $this->travelTo(Carbon::create(2026, 12, 30));
+        $tenant = $this->makeTenant();
+        $old = $this->makeBill($tenant, ['month' => 10, 'year' => 2026, 'due_date' => '2026-10-10', 'status' => 'menunggak', 'bill_code' => 'TAG-202610-X']);
+        $now = $this->makeBill($tenant, ['month' => 12, 'year' => 2026, 'due_date' => '2026-12-10', 'status' => 'menunggu', 'bill_code' => 'TAG-202612-X']);
+
+        // Tagihan bulan ini tampil lebih dulu, dan bulan lama punya tombol Bayar.
+        $this->actingAs($tenant)->get(route('penghuni.tagihan'))
+            ->assertSee('1 tagihan bulan lain belum dibayar')
+            ->assertSee(route('penghuni.tagihan.upload_proof', $now->id))
+            ->assertSee(route('penghuni.tagihan', ['bill' => $old->id]));
+
+        // Bulan lama yang dipilih bisa diunggahi bukti.
+        $this->get(route('penghuni.tagihan', ['bill' => $old->id]))->assertSee(route('penghuni.tagihan.upload_proof', $old->id));
+        $this->post(route('penghuni.tagihan.upload_proof', $old->id), ['payment_method' => 'QRIS', 'payment_proof' => $this->proof()])
+            ->assertRedirect(route('penghuni.tagihan', ['bill' => $old->id]));
+        $this->assertNotNull($old->refresh()->payment_proof);
+
+        // Setelah bulan ini lunas, tagihan lama yang belum lunas tampil tanpa perlu dipilih.
+        $now->update(['status' => 'lunas']);
+        $this->assertTrue(RentBill::currentFor($tenant->tenantProfile)->is($old));
+        $this->get(route('penghuni.beranda'))->assertSee('TAG-202610-X');
+    }
+
+    public function test_tenant_cannot_open_another_tenants_bill_from_the_link(): void
+    {
+        $other = $this->makeBill($this->makeTenant());
+        $tenant = $this->makeTenant();
+        $own = $this->makeBill($tenant);
+
+        $this->actingAs($tenant)->get(route('penghuni.tagihan', ['bill' => $other->id]))
+            ->assertSee(route('penghuni.tagihan.upload_proof', $own->id))
+            ->assertDontSee(route('penghuni.tagihan.upload_proof', $other->id));
+    }
+
     public function test_tenant_uploads_proof_to_private_disk_and_pengelola_is_notified(): void
     {
         $tenant = $this->makeTenant();
@@ -34,7 +70,7 @@ class RentBillTest extends TestCase
 
         $this->actingAs($tenant)
             ->post(route('penghuni.tagihan.upload_proof', $bill->id), ['payment_method' => 'QRIS', 'payment_proof' => $this->proof()])
-            ->assertRedirect(route('penghuni.tagihan'))
+            ->assertRedirect(route('penghuni.tagihan', ['bill' => $bill->id]))
             ->assertSessionHas('success');
 
         $bill->refresh();

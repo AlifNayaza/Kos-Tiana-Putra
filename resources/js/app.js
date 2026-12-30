@@ -106,4 +106,37 @@ document.addEventListener('alpine:initialized', restoreModalForm);
 window.kosToast = (message, type = 'info') =>
     window.dispatchEvent(new CustomEvent('kos-toast', { detail: { message, type } }));
 
+/* ------------------------------------------------------------------ */
+/* 4. Foto dimuat saat hampir terlihat (komponen x-foto, loading="lazy")  */
+/* ------------------------------------------------------------------ */
+function loadPhoto(img) {
+    if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+    img.src = img.dataset.src;
+    delete img.dataset.src;
+    delete img.dataset.srcset;
+}
+
+function watchPhotos() {
+    const photos = document.querySelectorAll('img[data-src]');
+
+    if (!('IntersectionObserver' in window)) {
+        photos.forEach(loadPhoto);
+        return;
+    }
+
+    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        loadPhoto(entry.target);
+    }), { rootMargin: '200px' });
+
+    photos.forEach((img) => observer.observe(img));
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', watchPhotos);
+} else {
+    watchPhotos();
+}
+
 Alpine.start();

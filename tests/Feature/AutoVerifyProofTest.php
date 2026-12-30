@@ -83,7 +83,7 @@ class AutoVerifyProofTest extends TestCase
     public function test_matching_proof_is_paid_without_pengelola(array $lines): void
     {
         $this->makeUser('pengelola');
-        $this->upload($lines)->assertRedirect(route('penghuni.tagihan'))->assertSessionHas('success');
+        $this->upload($lines)->assertRedirect(route('penghuni.tagihan', ['bill' => $this->bill->id]))->assertSessionHas('success');
 
         $bill = $this->bill->fresh();
         $this->assertSame([], $this->failed());
@@ -184,7 +184,7 @@ class AutoVerifyProofTest extends TestCase
     {
         $pengelola = $this->makeUser('pengelola');
 
-        $this->upload(self::lines())->assertRedirect(route('penghuni.tagihan'));
+        $this->upload(self::lines())->assertRedirect(route('penghuni.tagihan', ['bill' => $this->bill->id]));
 
         $this->assertDatabaseHas('notifications', ['user_id' => $pengelola->id, 'type' => 'rent']);
         $this->assertStringContainsString('lunas otomatis', \DB::table('notifications')->where('user_id', $pengelola->id)->value('title'));
